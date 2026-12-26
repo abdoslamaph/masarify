@@ -38,6 +38,11 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
+  <!-- Firebase Compat SDKs (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
   <style>
     html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
     html[lang="en"] body { font-family: 'Inter', sans-serif; }
@@ -116,7 +121,10 @@
         <input id="logo-file-input" type="file" accept="image/*" class="hidden" />
 
         <div class="min-w-0">
-          <h1 class="text-[16px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Masarify</h1>
+          <h1 class="text-[16px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+            Masarify
+            <span id="cloud-dot" class="inline-block w-2 h-2 rounded-full bg-slate-300 dark:bg-zinc-600" title="Offline"></span>
+          </h1>
           <p class="text-[12.5px] font-normal leading-tight tracking-tight owner-gradient truncate">AbdelRhman Slama</p>
         </div>
       </div>
@@ -158,6 +166,20 @@
 
     <!-- Main Views Container -->
     <main class="flex-1 px-4 py-3 space-y-4">
+
+      <!-- Cloud Sign-In Banner (shown only when NOT signed in) -->
+      <div id="auth-banner" class="bg-white dark:bg-[#141417] border border-amber-300/60 dark:border-amber-500/30 rounded-2xl p-3 flex items-center justify-between gap-2.5 shadow-soft">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-900 dark:text-white" data-i18n="bannerTitle">احفظ بياناتك على السحابة</p>
+          <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 truncate" data-i18n="bannerDesc">سجّل بـ Google لمزامنة كل أجهزتك</p>
+        </div>
+        <button id="btn-google-login-banner" type="button" class="press shrink-0 px-3 py-2 rounded-xl bg-slate-900 dark:bg-amber-600 text-white text-[11px] font-medium flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+          </svg>
+          <span data-i18n="signInShort">دخول</span>
+        </button>
+      </div>
 
       <!-- TAB 1: HOME -->
       <section id="view-home" class="space-y-4">
@@ -225,7 +247,7 @@
           </div>
         </div>
 
-        <!-- Current Month Transactions List (Clean rows, NO emojis) -->
+        <!-- Current Month Transactions List -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="monthTxs">عمليات هذا الشهر</h3>
@@ -311,13 +333,48 @@
           </div>
         </div>
 
-        <!-- Full Clean List (NO emojis) -->
+        <!-- Full Clean List -->
         <div id="history-list" class="space-y-2.5"></div>
       </section>
 
       <!-- TAB 4: SETTINGS -->
       <section id="view-settings" class="hidden space-y-4">
         <h2 class="text-base font-bold text-slate-900 dark:text-white" data-i18n="settingsTitle">الإعدادات</h2>
+
+        <!-- Cloud Account & Sync Card (Firebase) -->
+        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="cloudTitle">الحساب والمزامنة السحابية</p>
+            <span id="sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400" data-i18n="syncOffline">محلي فقط</span>
+          </div>
+
+          <!-- Logged Out View -->
+          <div id="auth-logged-out" class="space-y-2.5">
+            <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 leading-relaxed" data-i18n="cloudDescOut">سجّل الدخول بحساب Google لحفظ جميع بياناتك المالية ومزامنتها تلقائياً بين الآيفون واللاب توب.</p>
+            <button id="btn-google-login" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-slate-900 dark:bg-amber-600 text-white text-xs font-medium flex items-center justify-center gap-2 shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
+              </svg>
+              <span data-i18n="signInGoogle">تسجيل الدخول بحساب Google</span>
+            </button>
+          </div>
+
+          <!-- Logged In View -->
+          <div id="auth-logged-in" class="hidden space-y-3">
+            <div class="flex items-center gap-3">
+              <img id="user-photo" class="w-10 h-10 rounded-full object-cover border border-amber-500/40 shrink-0 hidden" alt="User" />
+              <div id="user-photo-fallback" class="w-10 h-10 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">A</div>
+              <div class="min-w-0 flex-1">
+                <p id="user-name" class="text-xs font-semibold text-slate-900 dark:text-white truncate"></p>
+                <p id="user-email" class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 truncate"></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-sync-now" type="button" class="press py-2 px-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium" data-i18n="syncNow">مزامنة الآن</button>
+              <button id="btn-google-logout" type="button" class="press py-2 px-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-medium" data-i18n="signOut">تسجيل الخروج</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Custom Logo Settings -->
         <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-3">
@@ -366,7 +423,7 @@
 
     </main>
 
-    <!-- Bottom Navigation (4 Tabs, Single Clean Bar) -->
+    <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-zinc-800/80 pb-[env(safe-area-inset-bottom)]">
       <div class="max-w-md mx-auto grid grid-cols-4 h-16">
         <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-amber-600 dark:text-amber-400">
@@ -495,7 +552,7 @@
     </div>
   </div>
 
-  <!-- In-App Confirmation Modal (Replaces window.confirm) -->
+  <!-- In-App Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="animate-modal w-full max-w-xs bg-white dark:bg-[#141417] rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 space-y-4 text-center shadow-xl">
       <h4 id="confirm-title" class="text-sm font-bold text-slate-900 dark:text-white"></h4>
@@ -513,6 +570,34 @@
   <script>
     (function () {
       'use strict';
+
+      /* ================= FIREBASE CONFIG ================= */
+      const firebaseConfig = {
+        apiKey: "AIzaSyDYzSkubSfYsW9VI45rNASBMcN2bHZo1zM",
+        authDomain: "masarify-6fc9d.firebaseapp.com",
+        projectId: "masarify-6fc9d",
+        storageBucket: "masarify-6fc9d.firebasestorage.app",
+        messagingSenderId: "1031894948014",
+        appId: "1:1031894948014:web:9c8a65593f57fd6d47353f",
+        measurementId: "G-SYG4QNGV5E"
+      };
+
+      let fbAuth = null;
+      let fbDb = null;
+      let currentUser = null;
+      let unsubFirestore = null;
+      let isApplyingRemote = false;
+      let syncState = 'offline'; // 'offline' | 'syncing' | 'synced' | 'error'
+
+      try {
+        if (typeof firebase !== 'undefined') {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          fbAuth = firebase.auth();
+          fbDb = firebase.firestore();
+        }
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+      }
 
       /* ================= STORAGE KEYS ================= */
       const KEY_TXS = 'masarify_vip_txs_v3';
@@ -539,7 +624,7 @@
         }
       }
 
-      /* ================= CATEGORIES (TEXT ONLY FOR SAVED ROWS) ================= */
+      /* ================= CATEGORIES ================= */
       const CATEGORIES = [
         { id: 'salary', ar: 'راتب', en: 'Salary', emoji: '💼', type: 'income' },
         { id: 'extra', ar: 'دخل إضافي', en: 'Extra Income', emoji: '💰', type: 'income' },
@@ -562,6 +647,21 @@
       const I18N = {
         ar: {
           currency: 'ج.م',
+          bannerTitle: 'احفظ بياناتك على السحابة',
+          bannerDesc: 'سجّل بـ Google لمزامنة كل أجهزتك',
+          signInShort: 'دخول',
+          cloudTitle: 'الحساب والمزامنة السحابية',
+          cloudDescOut: 'سجّل الدخول بحساب Google لحفظ جميع بياناتك المالية ومزامنتها تلقائياً بين الآيفون واللاب توب.',
+          signInGoogle: 'تسجيل الدخول بحساب Google',
+          signOut: 'تسجيل الخروج',
+          syncNow: 'مزامنة الآن',
+          syncOffline: 'محلي فقط',
+          syncSyncing: 'جاري المزامنة...',
+          syncSynced: 'متزامن',
+          syncError: 'خطأ في المزامنة',
+          loginSuccess: 'تم تسجيل الدخول بنجاح',
+          loginError: 'تعذّر تسجيل الدخول، حاول مرة أخرى',
+          logoutSuccess: 'تم تسجيل الخروج',
           actualBalance: 'المتوفر الفعلي في يدك الآن',
           receivedIncome: 'تم قبضه فعلياً',
           paidExpense: 'تم دفعه فعلياً',
@@ -652,7 +752,7 @@
           demoLoaded: 'تم تحميل البيانات التجريبية',
           clearedMsg: 'تم مسح جميع البيانات',
           confirmClearTitle: 'مسح جميع البيانات؟',
-          confirmClearMsg: 'سيتم حذف جميع الإيرادات والمصاريف المحفوظة على جهازك نهائياً.',
+          confirmClearMsg: 'سيتم حذف جميع الإيرادات والمصاريف المحفوظة على جهازك وحسابك السحابي نهائياً.',
           confirmDeleteOneTitle: 'حذف العملية؟',
           confirmDeleteOneMsg: 'هل تريد حذف هذه العملية؟',
           confirmDeleteSeriesTitle: 'حذف السلسلة المتكررة؟',
@@ -662,6 +762,21 @@
         },
         en: {
           currency: 'EGP',
+          bannerTitle: 'Back up to the Cloud',
+          bannerDesc: 'Sign in with Google to sync all devices',
+          signInShort: 'Sign in',
+          cloudTitle: 'Account & Cloud Sync',
+          cloudDescOut: 'Sign in with Google to securely store and sync all your financial data between iPhone and laptop.',
+          signInGoogle: 'Sign in with Google',
+          signOut: 'Sign Out',
+          syncNow: 'Sync Now',
+          syncOffline: 'Local Only',
+          syncSyncing: 'Syncing...',
+          syncSynced: 'Synced',
+          syncError: 'Sync Error',
+          loginSuccess: 'Signed in successfully',
+          loginError: 'Could not sign in, please try again',
+          logoutSuccess: 'Signed out',
           actualBalance: 'Actual Available Balance',
           receivedIncome: 'Actually Received',
           paidExpense: 'Actually Paid',
@@ -752,7 +867,7 @@
           demoLoaded: 'Demo data loaded',
           clearedMsg: 'All data cleared',
           confirmClearTitle: 'Clear all data?',
-          confirmClearMsg: 'This will permanently delete all saved income and expense entries on this device.',
+          confirmClearMsg: 'This will permanently delete all saved income and expense entries on this device and your cloud account.',
           confirmDeleteOneTitle: 'Delete transaction?',
           confirmDeleteOneMsg: 'Do you want to delete this transaction?',
           confirmDeleteSeriesTitle: 'Delete recurring series?',
@@ -825,9 +940,9 @@
           sort: 'newest',
         },
         modal: {
-          mode: 'create', // 'create' | 'edit'
+          mode: 'create',
           status: 'pending',
-          recMode: 'count', // 'count' | 'until'
+          recMode: 'count',
           selectedEmoji: '💸',
           emojiManual: false,
         }
@@ -892,10 +1007,10 @@
 
       function escapeHtml(str) {
         return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"');
       }
 
       function showToast(msg) {
@@ -921,6 +1036,159 @@
         const m = document.getElementById('confirm-modal');
         m.classList.add('hidden');
         m.classList.remove('flex');
+      }
+
+      /* ================= FIREBASE CLOUD SYNC ================= */
+      function getUserDocRef() {
+        if (!fbDb || !currentUser) return null;
+        return fbDb.collection('users').doc(currentUser.uid).collection('data').doc('masarify');
+      }
+
+      function setSyncStatus(status) {
+        syncState = status;
+        const dot = document.getElementById('cloud-dot');
+        const badge = document.getElementById('sync-badge');
+        if (dot) {
+          dot.className = 'inline-block w-2 h-2 rounded-full ' + (
+            status === 'synced' ? 'bg-emerald-500' :
+            status === 'syncing' ? 'bg-amber-500 animate-pulse' :
+            status === 'error' ? 'bg-rose-500' :
+            'bg-slate-300 dark:bg-zinc-600'
+          );
+        }
+        if (badge) {
+          const map = {
+            synced: { text: t('syncSynced'), cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
+            syncing: { text: t('syncSyncing'), cls: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
+            error: { text: t('syncError'), cls: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' },
+            offline: { text: t('syncOffline'), cls: 'bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400' }
+          };
+          const item = map[status] || map.offline;
+          badge.textContent = item.text;
+          badge.className = `px-2 py-0.5 rounded-full text-[10px] font-medium ${item.cls}`;
+        }
+      }
+
+      function renderAuthUI() {
+        const banner = document.getElementById('auth-banner');
+        const outBox = document.getElementById('auth-logged-out');
+        const inBox = document.getElementById('auth-logged-in');
+        if (currentUser) {
+          if (banner) banner.classList.add('hidden');
+          if (outBox) outBox.classList.add('hidden');
+          if (inBox) inBox.classList.remove('hidden');
+
+          const nameEl = document.getElementById('user-name');
+          const emailEl = document.getElementById('user-email');
+          const photoEl = document.getElementById('user-photo');
+          const fallbackEl = document.getElementById('user-photo-fallback');
+
+          const displayName = currentUser.displayName || currentUser.email || 'User';
+          if (nameEl) nameEl.textContent = displayName;
+          if (emailEl) emailEl.textContent = currentUser.email || '';
+
+          if (currentUser.photoURL && photoEl) {
+            photoEl.src = currentUser.photoURL;
+            photoEl.classList.remove('hidden');
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+          } else {
+            if (photoEl) photoEl.classList.add('hidden');
+            if (fallbackEl) {
+              fallbackEl.textContent = displayName.charAt(0).toUpperCase();
+              fallbackEl.classList.remove('hidden');
+            }
+          }
+        } else {
+          if (banner) banner.classList.remove('hidden');
+          if (outBox) outBox.classList.remove('hidden');
+          if (inBox) inBox.classList.add('hidden');
+          setSyncStatus('offline');
+        }
+      }
+
+      async function pushToCloud() {
+        if (!currentUser || !fbDb || isApplyingRemote) return;
+        const ref = getUserDocRef();
+        if (!ref) return;
+        setSyncStatus('syncing');
+        try {
+          await ref.set({
+            txs: state.txs,
+            settings: state.settings,
+            updatedAt: Date.now()
+          });
+          setSyncStatus('synced');
+        } catch (err) {
+          console.error('Firestore push error:', err);
+          setSyncStatus('error');
+        }
+      }
+
+      function attachFirestoreListener() {
+        if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+        const ref = getUserDocRef();
+        if (!ref) return;
+        setSyncStatus('syncing');
+
+        unsubFirestore = ref.onSnapshot((doc) => {
+          if (!doc.exists) {
+            // First login for this user: upload existing local data automatically
+            pushToCloud();
+            return;
+          }
+          const data = doc.data();
+          if (!data) return;
+          isApplyingRemote = true;
+          try {
+            if (Array.isArray(data.txs)) state.txs = data.txs;
+            if (data.settings && typeof data.settings === 'object') {
+              state.settings = { ...state.settings, ...data.settings };
+            }
+            safeSet(KEY_INIT, true);
+            safeSet(KEY_TXS, state.txs);
+            safeSet(KEY_SETTINGS, state.settings);
+            renderAll();
+            setSyncStatus('synced');
+          } finally {
+            isApplyingRemote = false;
+          }
+        }, (err) => {
+          console.error('Firestore snapshot error:', err);
+          setSyncStatus('error');
+        });
+      }
+
+      async function signInWithGoogle() {
+        if (!fbAuth) { showToast(t('loginError')); return; }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          await fbAuth.signInWithPopup(provider);
+          showToast(t('loginSuccess'));
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            try {
+              await fbAuth.signInWithRedirect(provider);
+            } catch (e2) {
+              console.error('Redirect sign-in error:', e2);
+              showToast(t('loginError'));
+            }
+          } else if (err && err.code !== 'auth/popup-closed-by-user') {
+            console.error('Sign-in error:', err);
+            showToast(t('loginError'));
+          }
+        }
+      }
+
+      async function signOutGoogle() {
+        if (!fbAuth) return;
+        try {
+          if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+          await fbAuth.signOut();
+          showToast(t('logoutSuccess'));
+        } catch (err) {
+          console.error('Sign-out error:', err);
+        }
       }
 
       /* ================= DEMO DATA ================= */
@@ -978,6 +1246,7 @@
       function saveState() {
         safeSet(KEY_TXS, state.txs);
         safeSet(KEY_SETTINGS, state.settings);
+        if (currentUser && !isApplyingRemote) pushToCloud();
       }
 
       function loadState() {
@@ -1025,7 +1294,6 @@
         document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
         document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#09090B' : '#0A0A0A');
 
-        // Flip prev/next chevrons intuitively for RTL/LTR
         document.getElementById('arrow-prev').innerHTML = isAr
           ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />'
           : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />';
@@ -1046,11 +1314,9 @@
         document.getElementById('active-month-label').textContent = formatMonthTitle(state.activeMonth);
         document.getElementById('month-bar').classList.toggle('hidden', state.tab === 'settings');
 
-        // Privacy Eye icon
         document.getElementById('eye-open').classList.toggle('hidden', state.settings.hideAmounts);
         document.getElementById('eye-closed').classList.toggle('hidden', !state.settings.hideAmounts);
 
-        // Bottom Nav active state
         document.querySelectorAll('.nav-btn').forEach(btn => {
           const active = btn.getAttribute('data-tab') === state.tab;
           btn.classList.toggle('text-amber-600', active);
@@ -1062,9 +1328,12 @@
         ['home', 'reports', 'history', 'settings'].forEach(k => {
           document.getElementById(`view-${k}`).classList.toggle('hidden', k !== state.tab);
         });
+
+        renderAuthUI();
+        setSyncStatus(syncState);
       }
 
-      /* ================= CLEAN TRANSACTION ROW (NO EMOJIS) ================= */
+      /* ================= CLEAN TRANSACTION ROW ================= */
       function buildCleanRowHTML(tx) {
         const isInc = tx.type === 'income';
         const isDone = getEffectiveStatus(tx) === 'completed';
@@ -1166,7 +1435,6 @@
         const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
         const fontFam = state.settings.lang === 'ar' ? 'Cairo, sans-serif' : 'Inter, sans-serif';
 
-        // Active month stats (completed only)
         const activeList = getMonthTransactions(state.activeMonth);
         let incDone = 0, expDone = 0;
         const catTotals = {};
@@ -1192,13 +1460,11 @@
         document.getElementById('rep-savings-rate').textContent = state.settings.hideAmounts ? '••%' : `${savingsRate}%`;
         document.getElementById('rep-daily-avg').textContent = formatMoney(Math.round(dailyAvg));
 
-        // Destroy old charts
         if (barChartInstance) { barChartInstance.destroy(); barChartInstance = null; }
         if (doughnutChartInstance) { doughnutChartInstance.destroy(); doughnutChartInstance = null; }
 
         if (typeof Chart === 'undefined') return;
 
-        // 1. Bar Chart: Last 6 Months
         const labels = [];
         const incSeries = [];
         const expSeries = [];
@@ -1238,7 +1504,6 @@
           }
         });
 
-        // 2. Doughnut Chart: Expense Breakdown
         const catKeys = Object.keys(catTotals);
         const doughWrap = document.getElementById('doughnut-wrap');
         const doughEmpty = document.getElementById('doughnut-empty');
@@ -1300,7 +1565,6 @@
       function renderHistory() {
         populateHistorySelects();
 
-        // Status chips active styling
         document.querySelectorAll('.hstatus-chip').forEach(chip => {
           const active = chip.getAttribute('data-hstatus') === state.history.status;
           chip.className = `hstatus-chip press shrink-0 px-3 py-1.5 rounded-xl text-xs font-normal transition-all ${
@@ -1444,7 +1708,6 @@
         document.getElementById('tx-rec-count').value = '9';
         document.getElementById('tx-rec-until').value = shiftYM(state.activeMonth, 8);
 
-        // Show expressive emoji section ONLY in create mode
         document.getElementById('create-emoji-section').classList.remove('hidden');
         document.getElementById('recurring-section').classList.remove('hidden');
         document.getElementById('edit-delete-actions').classList.add('hidden');
@@ -1473,7 +1736,6 @@
         document.getElementById('tx-title').value = tx.title;
         document.getElementById('tx-date').value = tx.date || clampDateToYM(state.activeMonth, 1);
 
-        // Hide expressive emoji section & recurring creation when EDITING confirmed tx
         document.getElementById('create-emoji-section').classList.add('hidden');
         document.getElementById('recurring-section').classList.add('hidden');
         document.getElementById('edit-delete-actions').classList.remove('hidden');
@@ -1681,6 +1943,15 @@
 
       /* ================= EVENT BINDINGS ================= */
       function bindEvents() {
+        // Firebase Auth buttons
+        document.getElementById('btn-google-login').addEventListener('click', signInWithGoogle);
+        document.getElementById('btn-google-login-banner').addEventListener('click', signInWithGoogle);
+        document.getElementById('btn-google-logout').addEventListener('click', signOutGoogle);
+        document.getElementById('btn-sync-now').addEventListener('click', () => {
+          pushToCloud();
+          showToast(t('syncSynced'));
+        });
+
         // Language & Theme
         document.getElementById('btn-lang').addEventListener('click', () => {
           state.settings.lang = state.settings.lang === 'ar' ? 'en' : 'ar';
@@ -1762,7 +2033,6 @@
           syncModalButtons();
         });
 
-        // Auto-detect emoji live while typing in CREATE mode
         document.getElementById('tx-title').addEventListener('input', (e) => {
           if (state.modal.mode !== 'create') return;
           const match = detectEmoji(e.target.value);
@@ -1774,7 +2044,6 @@
           }
         });
 
-        // Recurring controls
         document.getElementById('tx-recurring').addEventListener('change', (e) => {
           document.getElementById('recurring-options').classList.toggle('hidden', !e.target.checked);
         });
@@ -1787,10 +2056,8 @@
           syncModalButtons();
         });
 
-        // Submit form
         document.getElementById('tx-form').addEventListener('submit', saveTransaction);
 
-        // Delete buttons inside edit modal
         document.getElementById('btn-delete-one').addEventListener('click', () => {
           const id = document.getElementById('tx-id').value;
           openConfirm(t('confirmDeleteOneTitle'), t('confirmDeleteOneMsg'), () => deleteTransaction(id, false));
@@ -1800,7 +2067,6 @@
           openConfirm(t('confirmDeleteSeriesTitle'), t('confirmDeleteSeriesMsg'), () => deleteTransaction(id, true));
         });
 
-        // In-app Confirm modal buttons
         document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
         document.getElementById('confirm-ok').addEventListener('click', () => {
           const fn = confirmCallback;
@@ -1808,7 +2074,6 @@
           if (typeof fn === 'function') fn();
         });
 
-        // History filters
         document.getElementById('search-input').addEventListener('input', (e) => {
           state.history.search = e.target.value;
           renderHistory();
@@ -1826,7 +2091,6 @@
           renderHistory();
         });
 
-        // Settings buttons
         document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
         document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
         const restoreInput = document.getElementById('restore-file-input');
@@ -1854,7 +2118,6 @@
           });
         });
 
-        // Bottom navigation & delegated clicks
         document.addEventListener('click', (e) => {
           const navBtn = e.target.closest('.nav-btn');
           if (navBtn) {
@@ -1901,6 +2164,19 @@
       loadState();
       bindEvents();
       renderAll();
+
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged((user) => {
+          currentUser = user || null;
+          renderAuthUI();
+          if (currentUser) {
+            attachFirestoreListener();
+          } else {
+            if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+            setSyncStatus('offline');
+          }
+        });
+      }
     })();
   </script>
 </body>
