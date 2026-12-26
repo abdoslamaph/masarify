@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Masarify" />
-  <meta name="theme-color" id="meta-theme-color" content="#0A0A0A" />
+  <meta name="theme-color" id="meta-theme-color" content="#ECEEF4" />
   <title>Masarify | AbdelRhman Slama</title>
 
   <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS v3 -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -28,51 +28,424 @@
           },
           boxShadow: {
             soft: '0 4px 20px -4px rgba(10, 10, 10, 0.06)',
-            gold: '0 16px 36px -12px rgba(120, 53, 15, 0.45)',
+            gold: '0 18px 40px -12px rgba(120, 53, 15, 0.45)',
           }
         }
       }
     };
   </script>
 
-  <!-- Chart.js -->
+  <!-- Chart.js 4.4.3 -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
-  <!-- Firebase Compat SDKs (Auth + Firestore) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
   <style>
+    /* Typography per active language */
     html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
     html[lang="en"] body { font-family: 'Inter', sans-serif; }
 
+    /* Native control color scheme */
+    html { color-scheme: light; }
+    html.dark { color-scheme: dark; }
+
     body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
+      padding-top: 0;
+      padding-bottom: 114px;
       -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
+      overflow-x: clip;
+      background-color: #ECEEF4;
+    }
+    html.dark body {
+      background-color: #060608;
+    }
+
+    /* Native inputs & selects dark/light harmony */
+    html.dark input[type="date"],
+    html.dark input[type="month"],
+    html.dark select {
+      color-scheme: dark;
+    }
+    html.light input[type="date"],
+    html.light input[type="month"],
+    html.light select {
+      color-scheme: light;
+    }
+    select option {
+      background-color: #FFFFFF;
+      color: #0F172A;
+    }
+    html.dark select option {
+      background-color: #18181B;
+      color: #F4F4F5;
+    }
+
+    /* Ambient Mesh Background so floating Liquid Glass header & bottom pill refract rich depth */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 86% 8%, rgba(245, 158, 11, 0.22), transparent 44%),
+        radial-gradient(circle at 12% 28%, rgba(99, 102, 241, 0.13), transparent 48%),
+        radial-gradient(circle at 80% 78%, rgba(217, 119, 6, 0.17), transparent 46%),
+        radial-gradient(circle at 18% 88%, rgba(16, 185, 129, 0.14), transparent 44%);
+    }
+    html.dark .ambient-bg {
+      background:
+        radial-gradient(circle at 86% 8%, rgba(217, 119, 6, 0.24), transparent 44%),
+        radial-gradient(circle at 12% 34%, rgba(56, 189, 248, 0.11), transparent 48%),
+        radial-gradient(circle at 78% 82%, rgba(180, 83, 9, 0.19), transparent 46%),
+        radial-gradient(circle at 16% 88%, rgba(16, 185, 129, 0.12), transparent 42%);
     }
 
     .num { font-variant-numeric: tabular-nums; }
-    .press:active { transform: scale(0.97); }
+    .press { transition: transform 0.16s ease; }
+    .press:active { transform: scale(0.96); }
 
-    /* Permanent Obsidian Gold VIP Hero Card */
+    /* ================= FLOATING ROUNDED LIQUID GLASS TOP HEADER ================= */
+    .glass-header {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.54) 0%,
+        rgba(255, 255, 255, 0.26) 52%,
+        rgba(255, 255, 255, 0.38) 100%
+      );
+      backdrop-filter: blur(14px) saturate(195%) brightness(1.05);
+      -webkit-backdrop-filter: blur(14px) saturate(195%) brightness(1.05);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.06),
+        0 14px 32px -12px rgba(15, 23, 42, 0.16),
+        0 2px 8px rgba(15, 23, 42, 0.04),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.38);
+    }
+    html.dark .glass-header {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(14, 14, 18, 0.38) 54%,
+        rgba(255, 255, 255, 0.07) 100%
+      );
+      backdrop-filter: blur(14px) saturate(195%) brightness(1.10);
+      -webkit-backdrop-filter: blur(14px) saturate(195%) brightness(1.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 16px 36px -12px rgba(0, 0, 0, 0.74),
+        0 2px 10px rgba(0, 0, 0, 0.30),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.30),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.06);
+    }
+    /* Curved inner specular highlight on floating top header */
+    .glass-header::before {
+      content: '';
+      position: absolute;
+      inset: 1px 12px auto 12px;
+      height: 46%;
+      border-radius: 9999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.48) 0%,
+        rgba(255, 255, 255, 0.05) 75%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    html.dark .glass-header::before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.15) 0%,
+        rgba(255, 255, 255, 0.02) 75%,
+        transparent 100%
+      );
+    }
+    .glass-header > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ================= GLASS CARDS & CONTROLS (CRISP SUBTLE BORDERS) ================= */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px) saturate(170%);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.055),
+        0 10px 28px -14px rgba(15, 23, 42, 0.11),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    html.dark .glass-card {
+      background: rgba(24, 24, 30, 0.58);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 14px 36px -14px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-control {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.05),
+        0 4px 14px -6px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    html.dark .glass-control {
+      background: rgba(34, 34, 42, 0.60);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 6px 18px -8px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+    }
+    html.dark .glass-input {
+      background: rgba(24, 24, 30, 0.66);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.06),
+        0 24px 60px -16px rgba(15, 23, 42, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    html.dark .glass-modal {
+      background: rgba(18, 18, 24, 0.84);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 24px 60px -12px rgba(0, 0, 0, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* ================= CRYSTAL-CLEAR LIQUID GLASS BOTTOM NAV ================= */
+    .liquid-nav-shell {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.15) 48%,
+        rgba(255, 255, 255, 0.26) 100%
+      );
+      backdrop-filter: blur(11px) saturate(195%) brightness(1.06);
+      -webkit-backdrop-filter: blur(11px) saturate(195%) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.06),
+        0 18px 38px -12px rgba(15, 23, 42, 0.22),
+        0 3px 10px rgba(15, 23, 42, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.36),
+        inset 1.5px 0 2px rgba(255, 255, 255, 0.42),
+        inset -1.5px 0 2px rgba(255, 255, 255, 0.42);
+    }
+    html.dark .liquid-nav-shell {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(16, 16, 20, 0.28) 50%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+      backdrop-filter: blur(13px) saturate(195%) brightness(1.12);
+      -webkit-backdrop-filter: blur(13px) saturate(195%) brightness(1.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.72),
+        0 3px 12px rgba(0, 0, 0, 0.32),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.07),
+        inset 1.5px 0 2px rgba(255, 255, 255, 0.14),
+        inset -1.5px 0 2px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Curved specular reflection inside the bottom glass capsule */
+    .liquid-nav-shell::before {
+      content: '';
+      position: absolute;
+      inset: 1px 10px auto 10px;
+      height: 44%;
+      border-radius: 9999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.50) 0%,
+        rgba(255, 255, 255, 0.06) 72%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    html.dark .liquid-nav-shell::before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.02) 72%,
+        transparent 100%
+      );
+    }
+
+    /* Sliding Water-Drop Lens Indicator */
+    .nav-drop {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 0;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1.16, 0.36, 1),
+        width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.64) 0%,
+        rgba(255, 255, 255, 0.24) 52%,
+        rgba(245, 158, 11, 0.12) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 8px 18px -8px rgba(180, 83, 9, 0.30),
+        0 1px 4px rgba(15, 23, 42, 0.06),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 2px rgba(217, 119, 6, 0.14);
+      will-change: transform, width;
+    }
+    html.dark .nav-drop {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.07) 52%,
+        rgba(245, 158, 11, 0.16) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 8px 22px -6px rgba(0, 0, 0, 0.60),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
+        inset 0 -1px 2px rgba(245, 158, 11, 0.20);
+    }
+    .nav-drop.is-moving {
+      filter: brightness(1.06);
+    }
+
+    .nav-btn {
+      position: relative;
+      z-index: 2;
+      border-radius: 9999px;
+      transition: color 0.22s ease, transform 0.18s ease;
+    }
+    .nav-btn:active {
+      transform: scale(0.93);
+    }
+    .nav-btn-idle {
+      color: rgba(30, 41, 59, 0.86);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    html.dark .nav-btn-idle {
+      color: rgba(244, 244, 245, 0.78);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+    .nav-btn-selected {
+      color: #B45309;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+    }
+    html.dark .nav-btn-selected {
+      color: #FCD34D;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Glossy Action Buttons */
+    .glass-btn-income {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 26px -10px rgba(5, 150, 105, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+    .glass-btn-expense {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.92), rgba(225, 29, 72, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 26px -10px rgba(225, 29, 72, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    /* Obsidian Gold VIP Hero Card with Liquid Glass Rim */
     .hero-vip {
       background:
-        radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.34), transparent 44%),
-        radial-gradient(circle at 12% 88%, rgba(217, 119, 6, 0.24), transparent 46%),
-        linear-gradient(145deg, #0A0A0A 0%, #2B1D0A 54%, #78350F 100%);
+        radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.38), transparent 46%),
+        radial-gradient(circle at 12% 88%, rgba(217, 119, 6, 0.26), transparent 48%),
+        linear-gradient(145deg, #09090B 0%, #261909 54%, #78350F 100%);
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      box-shadow:
+        0 22px 44px -14px rgba(120, 53, 15, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.24);
     }
-
     .hero-vip-deficit {
       background:
-        radial-gradient(circle at 86% 14%, rgba(244, 63, 94, 0.34), transparent 44%),
-        radial-gradient(circle at 12% 88%, rgba(217, 119, 6, 0.20), transparent 46%),
-        linear-gradient(145deg, #0A0A0A 0%, #3B0A14 55%, #581C1C 100%);
+        radial-gradient(circle at 86% 14%, rgba(244, 63, 94, 0.36), transparent 46%),
+        radial-gradient(circle at 12% 88%, rgba(217, 119, 6, 0.22), transparent 48%),
+        linear-gradient(145deg, #09090B 0%, #3B0A14 55%, #581C1C 100%);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      box-shadow:
+        0 22px 44px -14px rgba(159, 18, 57, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.20);
     }
 
-    /* Sleek Gold-to-Black gradient for AbdelRhman Slama (normal weight) */
+    /* Modern Banking-App Soft Privacy Blur */
+    .money-mask {
+      display: inline-block;
+      transition: filter 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      will-change: filter;
+    }
+    body.amounts-hidden .money-mask {
+      filter: blur(5.5px);
+      opacity: 0.85;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.amounts-hidden .money-mask-lg {
+      filter: blur(8px);
+      opacity: 0.88;
+    }
+    body.amounts-hidden .money-mask-sm {
+      filter: blur(4.2px);
+      opacity: 0.84;
+    }
+    .chart-privacy-blur {
+      transition: filter 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    body.amounts-hidden .chart-privacy-blur {
+      filter: blur(7px);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* Sleek Gold-to-Black gradient for AbdelRhman Slama */
     .owner-gradient {
       background: linear-gradient(90deg, #B45309 0%, #D97706 40%, #18181B 100%);
       -webkit-background-clip: text;
@@ -103,52 +476,57 @@
     .animate-modal { animation: slideUp 0.22s ease-out; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#09090B] dark:text-zinc-100 min-h-screen transition-colors duration-200">
+<body class="text-slate-900 dark:text-zinc-100 min-h-screen transition-colors duration-200">
+
+  <!-- Ambient Liquid Glass Mesh Background -->
+  <div class="ambient-bg" aria-hidden="true"></div>
 
   <!-- Main Mobile Shell -->
-  <div class="max-w-md mx-auto min-h-screen flex flex-col">
+  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col">
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 bg-slate-50/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-slate-200/70 dark:border-zinc-800/80 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Clickable Logo -->
-        <button id="header-logo-btn" type="button" class="press relative w-10 h-10 shrink-0 rounded-2xl overflow-hidden logo-vip-bg text-amber-300 flex items-center justify-center shadow-md border border-amber-500/35" aria-label="Change Logo">
-          <img id="header-logo-img" class="hidden w-full h-full object-cover" alt="Masarify Logo" />
-          <svg id="header-logo-svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
-          </svg>
-        </button>
-        <input id="logo-file-input" type="file" accept="image/*" class="hidden" />
+    <!-- Floating Rounded Bordered Top Header Capsule -->
+    <div class="sticky top-0 z-30 px-4 pt-3 pb-1.5 pointer-events-none">
+      <header class="pointer-events-auto glass-header rounded-[26px] px-3.5 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Clickable Logo -->
+          <button id="header-logo-btn" type="button" class="press relative w-10 h-10 shrink-0 rounded-2xl overflow-hidden logo-vip-bg text-amber-300 flex items-center justify-center shadow-md border border-amber-500/40" aria-label="Change Logo">
+            <img id="header-logo-img" class="hidden w-full h-full object-cover" alt="Masarify Logo" />
+            <svg id="header-logo-svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+            </svg>
+          </button>
+          <input id="logo-file-input" type="file" accept="image/*" class="hidden" />
 
-        <div class="min-w-0">
-          <h1 class="text-[16px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-            Masarify
-            <span id="cloud-dot" class="inline-block w-2 h-2 rounded-full bg-slate-300 dark:bg-zinc-600" title="Offline"></span>
-          </h1>
-          <p class="text-[12.5px] font-normal leading-tight tracking-tight owner-gradient truncate">AbdelRhman Slama</p>
+          <div class="min-w-0">
+            <h1 class="text-[16px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+              Masarify
+              <span id="cloud-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]" title="متزامن (معاينة)"></span>
+            </h1>
+            <p class="text-[12.5px] font-normal leading-tight tracking-tight owner-gradient truncate">AbdelRhman Slama</p>
+          </div>
         </div>
-      </div>
 
-      <!-- Language & Theme Controls -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-lang" type="button" class="press px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 shadow-sm">
-          EN
-        </button>
-        <button id="btn-theme" type="button" class="press p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 shadow-sm" aria-label="Toggle Theme">
-          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-          </svg>
-          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-          </svg>
-        </button>
-      </div>
-    </header>
+        <!-- Language & Theme Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-lang" type="button" class="press px-2.5 py-1.5 rounded-full text-xs font-medium glass-control text-slate-700 dark:text-zinc-200">
+            EN
+          </button>
+          <button id="btn-theme" type="button" class="press p-2 rounded-full glass-control text-slate-700 dark:text-zinc-200" aria-label="Toggle Theme">
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+    </div>
 
-    <!-- Month Switcher Card -->
-    <div id="month-bar" class="px-4 pt-3 pb-1">
-      <div class="bg-white dark:bg-[#141417] border border-slate-200/80 dark:border-zinc-800 rounded-2xl px-2 py-2 flex items-center justify-between shadow-soft">
-        <button id="prev-month" type="button" class="press w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300" aria-label="Previous Month">
+    <!-- Month Switcher Capsule -->
+    <div id="month-bar" class="px-4 pt-1.5 pb-1">
+      <div class="glass-card rounded-full px-2 py-1.5 flex items-center justify-between">
+        <button id="prev-month" type="button" class="press w-9 h-9 rounded-full hover:bg-white/60 dark:hover:bg-white/10 flex items-center justify-center text-slate-600 dark:text-zinc-300" aria-label="Previous Month">
           <svg id="arrow-prev" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
@@ -156,7 +534,7 @@
         <div class="text-center">
           <p id="active-month-label" class="text-sm font-semibold text-slate-900 dark:text-white"></p>
         </div>
-        <button id="next-month" type="button" class="press w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300" aria-label="Next Month">
+        <button id="next-month" type="button" class="press w-9 h-9 rounded-full hover:bg-white/60 dark:hover:bg-white/10 flex items-center justify-center text-slate-600 dark:text-zinc-300" aria-label="Next Month">
           <svg id="arrow-next" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
@@ -167,33 +545,19 @@
     <!-- Main Views Container -->
     <main class="flex-1 px-4 py-3 space-y-4">
 
-      <!-- Cloud Sign-In Banner (shown only when NOT signed in) -->
-      <div id="auth-banner" class="bg-white dark:bg-[#141417] border border-amber-300/60 dark:border-amber-500/30 rounded-2xl p-3 flex items-center justify-between gap-2.5 shadow-soft">
-        <div class="min-w-0">
-          <p class="text-xs font-semibold text-slate-900 dark:text-white" data-i18n="bannerTitle">احفظ بياناتك على السحابة</p>
-          <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 truncate" data-i18n="bannerDesc">سجّل بـ Google لمزامنة كل أجهزتك</p>
-        </div>
-        <button id="btn-google-login-banner" type="button" class="press shrink-0 px-3 py-2 rounded-xl bg-slate-900 dark:bg-amber-600 text-white text-[11px] font-medium flex items-center gap-1.5 shadow-sm">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
-          </svg>
-          <span data-i18n="signInShort">دخول</span>
-        </button>
-      </div>
-
       <!-- TAB 1: HOME -->
       <section id="view-home" class="space-y-4">
         <!-- Obsidian Gold VIP Hero Card -->
-        <div id="hero-card" class="hero-vip rounded-[28px] p-5 text-white shadow-gold space-y-4 transition-all duration-300">
+        <div id="hero-card" class="hero-vip rounded-[30px] p-5 text-white space-y-3.5 transition-all duration-300">
           <div class="flex items-start justify-between gap-3">
             <div>
               <p class="text-xs font-normal text-amber-100/80" data-i18n="actualBalance">المتوفر الفعلي في يدك الآن</p>
               <div class="flex items-baseline gap-1.5 mt-1">
-                <h2 id="hero-balance" class="text-3xl font-extrabold num tracking-tight">0</h2>
+                <h2 id="hero-balance" dir="ltr" class="text-3xl font-extrabold num tracking-tight money-mask money-mask-lg">0</h2>
                 <span class="text-sm font-normal text-amber-100/80" data-i18n="currency">ج.م</span>
               </div>
             </div>
-            <button id="btn-eye" type="button" class="press p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100" aria-label="Toggle Privacy">
+            <button id="btn-eye" type="button" class="press p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-amber-100" aria-label="Toggle Privacy">
               <svg id="eye-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -206,43 +570,55 @@
 
           <!-- Sub-cards: Received vs Paid -->
           <div class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3 border border-white/10">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md p-3 border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
               <p class="text-[11px] font-normal text-emerald-200" data-i18n="receivedIncome">تم قبضه فعلياً</p>
-              <p id="hero-inc-done" class="text-base font-bold num mt-0.5">0</p>
+              <p id="hero-inc-done" dir="ltr" class="text-base font-bold num mt-0.5 money-mask">0</p>
             </div>
-            <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3 border border-white/10">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md p-3 border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
               <p class="text-[11px] font-normal text-rose-200" data-i18n="paidExpense">تم دفعه فعلياً</p>
-              <p id="hero-exp-done" class="text-base font-bold num mt-0.5">0</p>
+              <p id="hero-exp-done" dir="ltr" class="text-base font-bold num mt-0.5 money-mask">0</p>
             </div>
           </div>
 
           <!-- Pending Summary Bar -->
-          <div class="rounded-2xl bg-black/30 px-3.5 py-2.5 flex items-center justify-between text-[11px] border border-white/10">
-            <span class="text-amber-200 font-normal"><span data-i18n="pendingIn">لسه ليك:</span> <span id="hero-inc-pend" class="num font-semibold text-white">0</span></span>
+          <div class="rounded-2xl bg-black/25 backdrop-blur-md px-3.5 py-2 flex items-center justify-between text-[11px] border border-white/10">
+            <span class="text-amber-200 font-normal"><span data-i18n="pendingIn">لسه ليك:</span> <span id="hero-inc-pend" dir="ltr" class="num font-semibold text-white money-mask money-mask-sm">0</span></span>
             <span class="text-white/25">|</span>
-            <span class="text-orange-200 font-normal"><span data-i18n="pendingOut">لسه عليك:</span> <span id="hero-exp-pend" class="num font-semibold text-white">0</span></span>
+            <span class="text-orange-200 font-normal"><span data-i18n="pendingOut">لسه عليك:</span> <span id="hero-exp-pend" dir="ltr" class="num font-semibold text-white money-mask money-mask-sm">0</span></span>
+          </div>
+
+          <!-- Expected Month-End Remaining Bar (Total Income - Total Expenses) -->
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md px-3.5 py-2.5 flex items-center justify-between gap-2 border border-amber-300/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <div class="min-w-0">
+              <p class="text-[11.5px] font-semibold text-amber-100 leading-tight" data-i18n="expectedRemaining">المتبقي المتوقع آخر الشهر</p>
+              <p class="text-[10px] font-normal text-white/60 leading-tight mt-0.5" data-i18n="expectedFormula">إجمالي الإيراد − إجمالي المصاريف</p>
+            </div>
+            <div class="flex items-baseline gap-1 shrink-0">
+              <span id="hero-expected-net" dir="ltr" class="text-base font-extrabold num money-mask text-white">0</span>
+              <span class="text-[10.5px] font-normal text-white/75" data-i18n="currency">ج.م</span>
+            </div>
           </div>
         </div>
 
         <!-- Quick Action Buttons -->
         <div class="grid grid-cols-2 gap-3">
-          <button id="quick-add-income" type="button" class="press py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
+          <button id="quick-add-income" type="button" class="press py-3.5 px-4 rounded-2xl glass-btn-income text-white font-medium text-sm flex items-center justify-center gap-2 transition-all">
             <span class="text-base leading-none">+</span>
             <span data-i18n="addIncome">إضافة إيراد</span>
           </button>
-          <button id="quick-add-expense" type="button" class="press py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
+          <button id="quick-add-expense" type="button" class="press py-3.5 px-4 rounded-2xl glass-btn-expense text-white font-medium text-sm flex items-center justify-center gap-2 transition-all">
             <span class="text-base leading-none">−</span>
             <span data-i18n="addExpense">إضافة مصروف</span>
           </button>
         </div>
 
         <!-- Compact Spending Progress Indicator -->
-        <div class="bg-white dark:bg-[#141417] rounded-2xl p-3.5 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-2">
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="font-normal text-slate-500 dark:text-zinc-400" data-i18n="spendRatio">نسبة الصرف من الإيرادات الفعلية</span>
-            <span id="home-ratio-pct" class="font-semibold num text-amber-600 dark:text-amber-400">0%</span>
+            <span id="home-ratio-pct" dir="ltr" class="font-semibold num text-amber-600 dark:text-amber-400">0%</span>
           </div>
-          <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+          <div class="h-2 w-full rounded-full bg-slate-200/70 dark:bg-white/10 overflow-hidden">
             <div id="home-ratio-bar" class="h-full rounded-full bg-gradient-to-l from-amber-500 to-amber-700 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
@@ -259,37 +635,37 @@
 
       <!-- TAB 2: REPORTS -->
       <section id="view-reports" class="hidden space-y-4">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white" data-i18n="reportsTitle">التقارير والتحليلات</h2>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white px-1" data-i18n="reportsTitle">التقارير والتحليلات</h2>
 
         <!-- KPI Cards -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white dark:bg-[#141417] rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft">
+          <div class="glass-card rounded-2xl p-4">
             <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400" data-i18n="savingsRate">نسبة التوفير</p>
-            <p id="rep-savings-rate" class="text-xl font-bold num text-emerald-600 dark:text-emerald-400 mt-1">0%</p>
+            <p id="rep-savings-rate" dir="ltr" class="text-xl font-bold num text-emerald-600 dark:text-emerald-400 mt-1 money-mask">0%</p>
             <p class="text-[10px] font-normal text-slate-400 dark:text-zinc-500 mt-0.5" data-i18n="basedOnActual">من الإيرادات الفعلية</p>
           </div>
-          <div class="bg-white dark:bg-[#141417] rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft">
+          <div class="glass-card rounded-2xl p-4">
             <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400" data-i18n="dailyAvg">متوسط الصرف اليومي</p>
-            <p class="text-xl font-bold num text-slate-900 dark:text-white mt-1"><span id="rep-daily-avg">0</span> <span class="text-xs font-normal text-slate-400" data-i18n="currency">ج.م</span></p>
+            <p class="text-xl font-bold num text-slate-900 dark:text-white mt-1"><span id="rep-daily-avg" dir="ltr" class="money-mask">0</span> <span class="text-xs font-normal text-slate-400" data-i18n="currency">ج.م</span></p>
             <p class="text-[10px] font-normal text-slate-400 dark:text-zinc-500 mt-0.5" data-i18n="currentMonthActual">للشهر المحدد (فعلي)</p>
           </div>
         </div>
 
         <!-- Bar Chart: Last 6 Months -->
-        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-3">
+        <div class="glass-card rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="barChartTitle">مقارنة آخر 6 أشهر</h3>
             <span class="text-[10px] font-normal text-slate-400" data-i18n="completedOnly">المكتمل فقط</span>
           </div>
-          <div class="relative h-56 w-full">
+          <div class="relative h-56 w-full chart-privacy-blur">
             <canvas id="chart-bar"></canvas>
           </div>
         </div>
 
         <!-- Doughnut Chart: Expense Categories -->
-        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-3">
+        <div class="glass-card rounded-3xl p-4 space-y-3">
           <h3 class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="doughnutTitle">توزيع المصاريف حسب الفئة</h3>
-          <div id="doughnut-wrap" class="relative h-56 w-full">
+          <div id="doughnut-wrap" class="relative h-56 w-full chart-privacy-blur">
             <canvas id="chart-doughnut"></canvas>
           </div>
           <p id="doughnut-empty" class="hidden text-center text-xs font-normal text-slate-400 py-8" data-i18n="noExpenseData">لا توجد مصاريف مدفوعة في هذا الشهر لعرضها.</p>
@@ -298,38 +674,38 @@
 
       <!-- TAB 3: HISTORY -->
       <section id="view-history" class="hidden space-y-3">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white" data-i18n="historyTitle">السجل والبحث</h2>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white px-1" data-i18n="historyTitle">السجل والبحث</h2>
 
         <!-- Search Input -->
-        <input id="search-input" type="text" class="w-full rounded-2xl bg-white dark:bg-[#141417] border border-slate-200/80 dark:border-zinc-800 px-4 py-2.5 text-sm font-normal outline-none focus:border-amber-500 transition-colors" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث عن عملية أو فئة..." />
+        <input id="search-input" type="text" class="w-full rounded-2xl glass-card px-4 py-2.5 text-sm font-normal outline-none focus:border-amber-500 transition-colors" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث عن عملية أو فئة..." />
 
         <!-- Status Filter Chips -->
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" data-hstatus="all" class="hstatus-chip press shrink-0 px-3 py-1.5 rounded-xl text-xs font-normal" data-i18n="fAll">الكل</button>
-          <button type="button" data-hstatus="pending" class="hstatus-chip press shrink-0 px-3 py-1.5 rounded-xl text-xs font-normal" data-i18n="fPending">معلق فقط</button>
-          <button type="button" data-hstatus="completed" class="hstatus-chip press shrink-0 px-3 py-1.5 rounded-xl text-xs font-normal" data-i18n="fDone">مكتمل فقط</button>
+          <button type="button" data-hstatus="all" class="hstatus-chip press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-normal" data-i18n="fAll">الكل</button>
+          <button type="button" data-hstatus="pending" class="hstatus-chip press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-normal" data-i18n="fPending">معلق فقط</button>
+          <button type="button" data-hstatus="completed" class="hstatus-chip press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-normal" data-i18n="fDone">مكتمل فقط</button>
         </div>
 
         <!-- Type, Category & Sort Selects -->
         <div class="grid grid-cols-3 gap-2">
-          <select id="filter-type" class="rounded-xl bg-white dark:bg-[#141417] border border-slate-200/80 dark:border-zinc-800 px-2.5 py-2 text-xs font-normal text-slate-700 dark:text-zinc-200 outline-none focus:border-amber-500"></select>
-          <select id="filter-category" class="rounded-xl bg-white dark:bg-[#141417] border border-slate-200/80 dark:border-zinc-800 px-2.5 py-2 text-xs font-normal text-slate-700 dark:text-zinc-200 outline-none focus:border-amber-500"></select>
-          <select id="filter-sort" class="rounded-xl bg-white dark:bg-[#141417] border border-slate-200/80 dark:border-zinc-800 px-2.5 py-2 text-xs font-normal text-slate-700 dark:text-zinc-200 outline-none focus:border-amber-500"></select>
+          <select id="filter-type" class="rounded-xl glass-card px-2.5 py-2 text-xs font-normal text-slate-700 dark:text-zinc-200 outline-none focus:border-amber-500"></select>
+          <select id="filter-category" class="rounded-xl glass-card px-2.5 py-2 text-xs font-normal text-slate-700 dark:text-zinc-200 outline-none focus:border-amber-500"></select>
+          <select id="filter-sort" class="rounded-xl glass-card px-2.5 py-2 text-xs font-normal text-slate-700 dark:text-zinc-200 outline-none focus:border-amber-500"></select>
         </div>
 
         <!-- Instant Filtered Totals Bar -->
-        <div class="bg-white dark:bg-[#141417] rounded-2xl p-3 border border-slate-200/80 dark:border-zinc-800 shadow-soft grid grid-cols-3 gap-2 text-center">
+        <div class="glass-card rounded-2xl p-3 grid grid-cols-3 gap-2 text-center">
           <div>
             <p class="text-[10px] font-normal text-slate-400" data-i18n="totIncome">الإيرادات</p>
-            <p id="hist-sum-inc" class="text-xs font-bold num text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+            <p id="hist-sum-inc" dir="ltr" class="text-xs font-bold num text-emerald-600 dark:text-emerald-400 mt-0.5 money-mask money-mask-sm">0</p>
           </div>
-          <div class="border-x border-slate-100 dark:border-zinc-800">
+          <div class="border-x border-slate-200/70 dark:border-white/10">
             <p class="text-[10px] font-normal text-slate-400" data-i18n="totExpense">المصاريف</p>
-            <p id="hist-sum-exp" class="text-xs font-bold num text-rose-600 dark:text-rose-400 mt-0.5">0</p>
+            <p id="hist-sum-exp" dir="ltr" class="text-xs font-bold num text-rose-600 dark:text-rose-400 mt-0.5 money-mask money-mask-sm">0</p>
           </div>
           <div>
             <p class="text-[10px] font-normal text-slate-400" data-i18n="totNet">الصافي</p>
-            <p id="hist-sum-net" class="text-xs font-bold num text-slate-900 dark:text-white mt-0.5">0</p>
+            <p id="hist-sum-net" dir="ltr" class="text-xs font-bold num text-slate-900 dark:text-white mt-0.5 money-mask money-mask-sm">0</p>
           </div>
         </div>
 
@@ -339,45 +715,19 @@
 
       <!-- TAB 4: SETTINGS -->
       <section id="view-settings" class="hidden space-y-4">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white" data-i18n="settingsTitle">الإعدادات</h2>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white px-1" data-i18n="settingsTitle">الإعدادات</h2>
 
-        <!-- Cloud Account & Sync Card (Firebase) -->
-        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-3">
+        <!-- Preview Sync Status Card (Local Preview Mode) -->
+        <div class="glass-card rounded-3xl p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <p class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="cloudTitle">الحساب والمزامنة السحابية</p>
-            <span id="sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400" data-i18n="syncOffline">محلي فقط</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20" data-i18n="syncSynced">متزامن</span>
           </div>
-
-          <!-- Logged Out View -->
-          <div id="auth-logged-out" class="space-y-2.5">
-            <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 leading-relaxed" data-i18n="cloudDescOut">سجّل الدخول بحساب Google لحفظ جميع بياناتك المالية ومزامنتها تلقائياً بين الآيفون واللاب توب.</p>
-            <button id="btn-google-login" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-slate-900 dark:bg-amber-600 text-white text-xs font-medium flex items-center justify-center gap-2 shadow-sm">
-              <svg class="w-4 h-4" viewBox="0 0 24 24">
-                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
-              </svg>
-              <span data-i18n="signInGoogle">تسجيل الدخول بحساب Google</span>
-            </button>
-          </div>
-
-          <!-- Logged In View -->
-          <div id="auth-logged-in" class="hidden space-y-3">
-            <div class="flex items-center gap-3">
-              <img id="user-photo" class="w-10 h-10 rounded-full object-cover border border-amber-500/40 shrink-0 hidden" alt="User" />
-              <div id="user-photo-fallback" class="w-10 h-10 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">A</div>
-              <div class="min-w-0 flex-1">
-                <p id="user-name" class="text-xs font-semibold text-slate-900 dark:text-white truncate"></p>
-                <p id="user-email" class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 truncate"></p>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="btn-sync-now" type="button" class="press py-2 px-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium" data-i18n="syncNow">مزامنة الآن</button>
-              <button id="btn-google-logout" type="button" class="press py-2 px-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-medium" data-i18n="signOut">تسجيل الخروج</button>
-            </div>
-          </div>
+          <p class="text-[11px] font-normal text-slate-500 dark:text-zinc-400 leading-relaxed" data-i18n="previewSyncNote">هذه نسخة معاينة تفاعلية محفوظة محلياً على المتصفح فقط (بدون اتصال فعلي بـ Firebase). جميع التعديلات والتجارب آمنة ولن تؤثر على بياناتك السحابية.</p>
         </div>
 
         <!-- Custom Logo Settings -->
-        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-3">
+        <div class="glass-card rounded-3xl p-4 space-y-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl overflow-hidden logo-vip-bg text-amber-300 flex items-center justify-center border border-amber-500/30 shrink-0">
               <img id="settings-logo-img" class="hidden w-full h-full object-cover" alt="Logo Preview" />
@@ -391,31 +741,31 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-change-logo" type="button" class="press flex-1 py-2.5 px-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium" data-i18n="changeLogo">تغيير الصورة</button>
-            <button id="btn-reset-logo" type="button" class="press py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-medium" data-i18n="resetLogo">استعادة الافتراضي</button>
+            <button id="btn-change-logo" type="button" class="press flex-1 py-2.5 px-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium shadow-sm" data-i18n="changeLogo">تغيير الصورة</button>
+            <button id="btn-reset-logo" type="button" class="press py-2.5 px-4 rounded-2xl glass-control text-slate-700 dark:text-zinc-200 text-xs font-medium" data-i18n="resetLogo">استعادة الافتراضي</button>
           </div>
         </div>
 
         <!-- Export & Backup -->
-        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-2.5">
+        <div class="glass-card rounded-3xl p-4 space-y-2.5">
           <p class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="backupTitle">النسخ الاحتياطي والتصدير</p>
-          <button id="btn-export-csv" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium" data-i18n="exportCsv">تصدير Excel (CSV)</button>
+          <button id="btn-export-csv" type="button" class="press w-full py-2.5 px-4 rounded-2xl glass-btn-income text-white text-xs font-medium" data-i18n="exportCsv">تصدير Excel (CSV)</button>
           <div class="grid grid-cols-2 gap-2">
             <button id="btn-backup-json" type="button" class="press py-2.5 px-3 rounded-2xl bg-slate-900 dark:bg-zinc-100 text-white dark:text-slate-900 text-xs font-medium" data-i18n="backupJson">نسخة احتياطية JSON</button>
-            <button id="btn-restore-json" type="button" class="press py-2.5 px-3 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-100 text-xs font-medium" data-i18n="restoreJson">استعادة JSON</button>
+            <button id="btn-restore-json" type="button" class="press py-2.5 px-3 rounded-2xl glass-control text-slate-800 dark:text-zinc-100 text-xs font-medium" data-i18n="restoreJson">استعادة JSON</button>
             <input id="restore-file-input" type="file" accept="application/json,.json" class="hidden" />
           </div>
         </div>
 
         <!-- Data Management -->
-        <div class="bg-white dark:bg-[#141417] rounded-3xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-soft space-y-2.5">
+        <div class="glass-card rounded-3xl p-4 space-y-2.5">
           <p class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="dataTitle">إدارة البيانات</p>
-          <button id="btn-seed-demo" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-100 text-xs font-medium" data-i18n="loadDemo">تحميل بيانات تجريبية</button>
-          <button id="btn-clear-all" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-medium" data-i18n="clearAll">مسح جميع البيانات</button>
+          <button id="btn-seed-demo" type="button" class="press w-full py-2.5 px-4 rounded-2xl glass-control text-slate-800 dark:text-zinc-100 text-xs font-medium" data-i18n="loadDemo">تحميل بيانات تجريبية</button>
+          <button id="btn-clear-all" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium" data-i18n="clearAll">مسح جميع البيانات</button>
         </div>
 
         <!-- iPhone Safari Install Guide -->
-        <div class="bg-amber-50/70 dark:bg-amber-500/10 rounded-3xl p-4 border border-amber-200/80 dark:border-amber-500/20 space-y-1.5">
+        <div class="rounded-3xl p-4 bg-amber-500/10 backdrop-blur-xl border border-amber-400/30 dark:border-amber-500/25 space-y-1.5">
           <p class="text-xs font-semibold text-amber-900 dark:text-amber-300" data-i18n="iosGuideTitle">التثبيت على شاشة الآيفون (Safari)</p>
           <p class="text-[11px] font-normal text-amber-800/90 dark:text-amber-200/80 leading-relaxed" data-i18n="iosGuideDesc">اضغط على زر المشاركة (Share) أسفل متصفح Safari ثم اختر "إضافة إلى الشاشة الرئيسية (Add to Home Screen)" ليفتح التطبيق بملء الشاشة.</p>
         </div>
@@ -423,44 +773,50 @@
 
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-zinc-800/80 pb-[env(safe-area-inset-bottom)]">
-      <div class="max-w-md mx-auto grid grid-cols-4 h-16">
-        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-amber-600 dark:text-amber-400">
+    <!-- Floating Crystal-Clear Liquid Glass Bottom Capsule Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 pointer-events-none px-4 pb-3.5" aria-label="Bottom Navigation">
+      <div id="liquid-nav" class="pointer-events-auto max-w-md mx-auto liquid-nav-shell rounded-full p-1.5 grid grid-cols-4 gap-0.5">
+        <!-- Sliding Water-Drop Glass Lens -->
+        <div id="nav-drop" class="nav-drop" aria-hidden="true"></div>
+
+        <button type="button" data-tab="home" class="nav-btn nav-btn-selected flex flex-col items-center justify-center gap-0.5 py-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
           </svg>
-          <span class="text-[11px] font-medium" data-i18n="tabHome">الرئيسية</span>
+          <span class="text-[10.5px] font-semibold" data-i18n="tabHome">الرئيسية</span>
         </button>
-        <button type="button" data-tab="reports" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-zinc-500">
+
+        <button type="button" data-tab="reports" class="nav-btn nav-btn-idle flex flex-col items-center justify-center gap-0.5 py-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
           </svg>
-          <span class="text-[11px] font-medium" data-i18n="tabReports">التقارير</span>
+          <span class="text-[10.5px] font-semibold" data-i18n="tabReports">التقارير</span>
         </button>
-        <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-zinc-500">
+
+        <button type="button" data-tab="history" class="nav-btn nav-btn-idle flex flex-col items-center justify-center gap-0.5 py-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
           </svg>
-          <span class="text-[11px] font-medium" data-i18n="tabHistory">السجل</span>
+          <span class="text-[10.5px] font-semibold" data-i18n="tabHistory">السجل</span>
         </button>
-        <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-zinc-500">
+
+        <button type="button" data-tab="settings" class="nav-btn nav-btn-idle flex flex-col items-center justify-center gap-0.5 py-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span class="text-[11px] font-medium" data-i18n="tabSettings">الإعدادات</span>
+          <span class="text-[10.5px] font-semibold" data-i18n="tabSettings">الإعدادات</span>
         </button>
       </div>
     </nav>
   </div>
 
   <!-- Add / Edit Transaction Modal -->
-  <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4">
-    <div class="animate-modal w-full max-w-md bg-white dark:bg-[#141417] rounded-t-[28px] sm:rounded-[28px] p-5 border border-slate-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto space-y-4">
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="animate-modal glass-modal w-full max-w-md rounded-t-[30px] sm:rounded-[30px] p-5 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white"></h3>
-        <button id="modal-close" type="button" class="press w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-300" aria-label="Close">✕</button>
+        <button id="modal-close" type="button" class="press w-8 h-8 rounded-full glass-control flex items-center justify-center text-slate-500 dark:text-zinc-300" aria-label="Close">✕</button>
       </div>
 
       <form id="tx-form" class="space-y-3.5">
@@ -469,16 +825,16 @@
         <input type="hidden" id="tx-series-id" value="" />
 
         <!-- Type Switch -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-zinc-900">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl glass-input">
           <button type="button" id="m-type-income" class="py-2 rounded-xl text-xs font-medium transition-all" data-i18n="typeIncome">إيراد</button>
           <button type="button" id="m-type-expense" class="py-2 rounded-xl text-xs font-medium transition-all" data-i18n="typeExpense">مصروف</button>
         </div>
 
         <!-- Expressive Icon Section (ONLY visible when creating a NEW transaction) -->
-        <div id="create-emoji-section" class="space-y-2 rounded-2xl bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 p-3">
+        <div id="create-emoji-section" class="space-y-2 rounded-2xl bg-amber-500/10 border border-amber-400/30 dark:border-amber-500/25 p-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div id="emoji-preview-box" class="w-10 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/70 dark:border-amber-500/30 flex items-center justify-center text-xl shadow-sm">💸</div>
+              <div id="emoji-preview-box" class="w-10 h-10 rounded-xl glass-control flex items-center justify-center text-xl">💸</div>
               <div>
                 <p class="text-xs font-medium text-slate-800 dark:text-zinc-100" data-i18n="emojiPreviewTitle">أيقونة الإنشاء التعبيرية</p>
                 <p class="text-[10px] font-normal text-slate-500 dark:text-zinc-400" data-i18n="emojiPreviewDesc">تظهر هنا فقط عند الإنشاء وتُخفى بعد الحفظ</p>
@@ -490,25 +846,25 @@
 
         <!-- Amount -->
         <div>
-          <label class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelAmount">المبلغ</label>
-          <input id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required class="w-full rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-4 py-3 text-lg font-bold num outline-none focus:border-amber-500" placeholder="0" />
+          <label for="tx-amount" class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelAmount">المبلغ (ج.م)</label>
+          <input id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required class="w-full rounded-2xl glass-input px-4 py-3 text-lg font-bold num outline-none focus:border-amber-500" placeholder="0" />
         </div>
 
         <!-- Title -->
         <div>
-          <label class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelTitle">البيان / الوصف</label>
-          <input id="tx-title" type="text" required class="w-full rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-4 py-2.5 text-sm font-normal outline-none focus:border-amber-500" data-i18n-placeholder="titlePlaceholder" placeholder="مثال: راتب، إيجار، جيم، جمعية" />
+          <label for="tx-title" class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelTitle">البيان / الوصف</label>
+          <input id="tx-title" type="text" required class="w-full rounded-2xl glass-input px-4 py-2.5 text-sm font-normal outline-none focus:border-amber-500" data-i18n-placeholder="titlePlaceholder" placeholder="مثال: راتب، إيجار، جيم، جمعية" />
         </div>
 
         <!-- Category & Date -->
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelCategory">الفئة</label>
-            <select id="tx-category" class="w-full rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-3 py-2.5 text-xs font-normal outline-none focus:border-amber-500"></select>
+            <label for="tx-category" class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelCategory">الفئة</label>
+            <select id="tx-category" class="w-full rounded-2xl glass-input px-3 py-2.5 text-xs font-normal outline-none focus:border-amber-500"></select>
           </div>
           <div>
-            <label class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelDate">التاريخ</label>
-            <input id="tx-date" type="date" required class="w-full rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-3 py-2.5 text-xs font-normal num outline-none focus:border-amber-500" />
+            <label for="tx-date" class="block text-xs font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="labelDate">التاريخ</label>
+            <input id="tx-date" type="date" required class="w-full rounded-2xl glass-input px-3 py-2.5 text-xs font-normal num outline-none focus:border-amber-500" />
           </div>
         </div>
 
@@ -519,7 +875,7 @@
         </div>
 
         <!-- Recurring Options (only when creating NEW) -->
-        <div id="recurring-section" class="rounded-2xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 p-3 space-y-2.5">
+        <div id="recurring-section" class="rounded-2xl glass-input p-3 space-y-2.5">
           <label class="flex items-center justify-between cursor-pointer">
             <span class="text-xs font-medium text-slate-800 dark:text-zinc-200" data-i18n="recurringLabel">بند متكرر شهرياً (مثل جمعية)</span>
             <input id="tx-recurring" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
@@ -530,81 +886,57 @@
               <button type="button" id="rec-mode-until" class="py-1.5 rounded-xl text-[11px] font-medium border transition-all" data-i18n="recModeUntil">لحد شهر محدد</button>
             </div>
             <div id="rec-count-wrap">
-              <label class="block text-[11px] font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="recCountLabel">عدد الشهور (مثال: 9)</label>
-              <input id="tx-rec-count" type="number" inputmode="numeric" min="2" max="120" value="9" class="w-full rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-3 py-2 text-sm font-medium num outline-none focus:border-amber-500" />
+              <label for="tx-rec-count" class="block text-[11px] font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="recCountLabel">عدد الشهور (مثال: 9)</label>
+              <input id="tx-rec-count" type="number" inputmode="numeric" min="2" max="120" value="9" class="w-full rounded-xl glass-control px-3 py-2 text-sm font-medium num outline-none focus:border-amber-500" />
             </div>
             <div id="rec-until-wrap" class="hidden">
-              <label class="block text-[11px] font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="recUntilLabel">ينتهي في شهر</label>
-              <input id="tx-rec-until" type="month" class="w-full rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-3 py-2 text-sm font-normal num outline-none focus:border-amber-500" />
+              <label for="tx-rec-until" class="block text-[11px] font-normal text-slate-500 dark:text-zinc-400 mb-1" data-i18n="recUntilLabel">ينتهي في شهر</label>
+              <input id="tx-rec-until" type="month" class="w-full rounded-xl glass-control px-3 py-2 text-sm font-normal num outline-none focus:border-amber-500" />
             </div>
           </div>
         </div>
 
         <!-- Delete Actions (only in EDIT mode) -->
         <div id="edit-delete-actions" class="hidden space-y-2 pt-1">
-          <button id="btn-delete-one" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-medium" data-i18n="deleteThis">حذف هذه العملية فقط</button>
-          <button id="btn-delete-series" type="button" class="hidden press w-full py-2.5 px-4 rounded-2xl bg-rose-600 text-white text-xs font-medium" data-i18n="deleteSeries">حذف هذا البند وجميع الأشهر القادمة</button>
+          <button id="btn-delete-one" type="button" class="press w-full py-2.5 px-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium" data-i18n="deleteThis">حذف هذه العملية فقط</button>
+          <button id="btn-delete-series" type="button" class="hidden press w-full py-2.5 px-4 rounded-2xl glass-btn-expense text-white text-xs font-medium" data-i18n="deleteSeries">حذف هذا البند وجميع الأشهر القادمة</button>
         </div>
 
         <!-- Save Button -->
-        <button type="submit" class="press w-full py-3 rounded-2xl bg-slate-900 dark:bg-amber-600 text-white text-sm font-medium shadow-sm" data-i18n="save">حفظ العملية</button>
+        <button type="submit" class="press w-full py-3 rounded-2xl bg-slate-900 dark:bg-amber-600 text-white text-sm font-medium shadow-md" data-i18n="save">حفظ العملية</button>
       </form>
     </div>
   </div>
 
   <!-- In-App Confirmation Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="animate-modal w-full max-w-xs bg-white dark:bg-[#141417] rounded-3xl p-5 border border-slate-200 dark:border-zinc-800 space-y-4 text-center shadow-xl">
+  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4">
+    <div class="animate-modal glass-modal w-full max-w-xs rounded-3xl p-5 space-y-4 text-center">
       <h4 id="confirm-title" class="text-sm font-bold text-slate-900 dark:text-white"></h4>
       <p id="confirm-msg" class="text-xs font-normal text-slate-500 dark:text-zinc-400 leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2">
-        <button id="confirm-cancel" type="button" class="press py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-medium" data-i18n="cancel">إلغاء</button>
-        <button id="confirm-ok" type="button" class="press py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-medium" data-i18n="confirm">تأكيد</button>
+        <button id="confirm-cancel" type="button" class="press py-2.5 rounded-2xl glass-control text-slate-700 dark:text-zinc-200 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+        <button id="confirm-ok" type="button" class="press py-2.5 rounded-2xl glass-btn-expense text-white text-xs font-medium" data-i18n="confirm">تأكيد</button>
       </div>
     </div>
   </div>
 
-  <!-- In-App Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-full bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-medium shadow-lg whitespace-nowrap"></div>
+  <!-- In-App Toast Notification (positioned below floating header) -->
+  <div id="toast" class="fixed top-[84px] left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-full bg-slate-900/90 dark:bg-amber-500/95 backdrop-blur-xl text-white dark:text-slate-950 border border-white/15 text-xs font-medium shadow-xl whitespace-nowrap"></div>
 
   <script>
     (function () {
       'use strict';
 
-      /* ================= FIREBASE CONFIG ================= */
-      const firebaseConfig = {
-        apiKey: "AIzaSyDYzSkubSfYsW9VI45rNASBMcN2bHZo1zM",
-        authDomain: "masarify-6fc9d.firebaseapp.com",
-        projectId: "masarify-6fc9d",
-        storageBucket: "masarify-6fc9d.firebasestorage.app",
-        messagingSenderId: "1031894948014",
-        appId: "1:1031894948014:web:9c8a65593f57fd6d47353f",
-        measurementId: "G-SYG4QNGV5E"
-      };
+      /* ================= STORAGE KEYS (LOCAL PREVIEW ONLY) ================= */
+      const KEY_TXS = 'masarify_preview_final_txs_v1';
+      const KEY_SETTINGS = 'masarify_preview_final_settings_v1';
+      const KEY_INIT = 'masarify_preview_final_init_v1';
 
-      let fbAuth = null;
-      let fbDb = null;
-      let currentUser = null;
-      let unsubFirestore = null;
-      let isApplyingRemote = false;
-      let syncState = 'offline'; // 'offline' | 'syncing' | 'synced' | 'error'
-
-      try {
-        if (typeof firebase !== 'undefined') {
-          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-          fbAuth = firebase.auth();
-          fbDb = firebase.firestore();
-        }
-      } catch (err) {
-        console.warn('Firebase init error:', err);
+      /* ================= SAFE DOM & STORAGE HELPERS ================= */
+      function byId(id) {
+        return document.getElementById(id);
       }
 
-      /* ================= STORAGE KEYS ================= */
-      const KEY_TXS = 'masarify_vip_txs_v3';
-      const KEY_SETTINGS = 'masarify_vip_settings_v3';
-      const KEY_INIT = 'masarify_vip_initialized_v3';
-
-      /* ================= SAFE LOCALSTORAGE HELPERS ================= */
       function safeGet(key, fallback) {
         try {
           const raw = localStorage.getItem(key);
@@ -647,26 +979,16 @@
       const I18N = {
         ar: {
           currency: 'ج.م',
-          bannerTitle: 'احفظ بياناتك على السحابة',
-          bannerDesc: 'سجّل بـ Google لمزامنة كل أجهزتك',
-          signInShort: 'دخول',
           cloudTitle: 'الحساب والمزامنة السحابية',
-          cloudDescOut: 'سجّل الدخول بحساب Google لحفظ جميع بياناتك المالية ومزامنتها تلقائياً بين الآيفون واللاب توب.',
-          signInGoogle: 'تسجيل الدخول بحساب Google',
-          signOut: 'تسجيل الخروج',
-          syncNow: 'مزامنة الآن',
-          syncOffline: 'محلي فقط',
-          syncSyncing: 'جاري المزامنة...',
           syncSynced: 'متزامن',
-          syncError: 'خطأ في المزامنة',
-          loginSuccess: 'تم تسجيل الدخول بنجاح',
-          loginError: 'تعذّر تسجيل الدخول، حاول مرة أخرى',
-          logoutSuccess: 'تم تسجيل الخروج',
+          previewSyncNote: 'هذه نسخة معاينة تفاعلية محفوظة محلياً على المتصفح فقط (بدون اتصال فعلي بـ Firebase). جميع التعديلات والتجارب آمنة ولن تؤثر على بياناتك السحابية.',
           actualBalance: 'المتوفر الفعلي في يدك الآن',
           receivedIncome: 'تم قبضه فعلياً',
           paidExpense: 'تم دفعه فعلياً',
           pendingIn: 'لسه ليك:',
           pendingOut: 'لسه عليك:',
+          expectedRemaining: 'المتبقي المتوقع آخر الشهر',
+          expectedFormula: 'إجمالي الإيراد − إجمالي المصاريف',
           addIncome: 'إضافة إيراد',
           addExpense: 'إضافة مصروف',
           spendRatio: 'نسبة الصرف من الإيرادات الفعلية',
@@ -752,7 +1074,7 @@
           demoLoaded: 'تم تحميل البيانات التجريبية',
           clearedMsg: 'تم مسح جميع البيانات',
           confirmClearTitle: 'مسح جميع البيانات؟',
-          confirmClearMsg: 'سيتم حذف جميع الإيرادات والمصاريف المحفوظة على جهازك وحسابك السحابي نهائياً.',
+          confirmClearMsg: 'سيتم حذف جميع الإيرادات والمصاريف المحفوظة في هذه المعاينة نهائياً.',
           confirmDeleteOneTitle: 'حذف العملية؟',
           confirmDeleteOneMsg: 'هل تريد حذف هذه العملية؟',
           confirmDeleteSeriesTitle: 'حذف السلسلة المتكررة؟',
@@ -762,26 +1084,16 @@
         },
         en: {
           currency: 'EGP',
-          bannerTitle: 'Back up to the Cloud',
-          bannerDesc: 'Sign in with Google to sync all devices',
-          signInShort: 'Sign in',
           cloudTitle: 'Account & Cloud Sync',
-          cloudDescOut: 'Sign in with Google to securely store and sync all your financial data between iPhone and laptop.',
-          signInGoogle: 'Sign in with Google',
-          signOut: 'Sign Out',
-          syncNow: 'Sync Now',
-          syncOffline: 'Local Only',
-          syncSyncing: 'Syncing...',
           syncSynced: 'Synced',
-          syncError: 'Sync Error',
-          loginSuccess: 'Signed in successfully',
-          loginError: 'Could not sign in, please try again',
-          logoutSuccess: 'Signed out',
+          previewSyncNote: 'This is an interactive local preview (no live Firebase calls). All edits stay safely inside your browser storage.',
           actualBalance: 'Actual Available Balance',
           receivedIncome: 'Actually Received',
           paidExpense: 'Actually Paid',
           pendingIn: 'Pending In:',
           pendingOut: 'Pending Out:',
+          expectedRemaining: 'Expected Month-End Balance',
+          expectedFormula: 'Total Income − Total Expenses',
           addIncome: 'Add Income',
           addExpense: 'Add Expense',
           spendRatio: 'Spending vs Actual Income',
@@ -867,7 +1179,7 @@
           demoLoaded: 'Demo data loaded',
           clearedMsg: 'All data cleared',
           confirmClearTitle: 'Clear all data?',
-          confirmClearMsg: 'This will permanently delete all saved income and expense entries on this device and your cloud account.',
+          confirmClearMsg: 'This will permanently delete all saved income and expense entries in this preview.',
           confirmDeleteOneTitle: 'Delete transaction?',
           confirmDeleteOneMsg: 'Do you want to delete this transaction?',
           confirmDeleteSeriesTitle: 'Delete recurring series?',
@@ -921,7 +1233,7 @@
         return dt.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
       }
 
-      /* ================= APP STATE ================= */
+      /* ================= APP STATE (DEFAULT JAN 2027) ================= */
       let state = {
         txs: [],
         settings: {
@@ -930,7 +1242,7 @@
           hideAmounts: false,
           customLogo: null,
         },
-        activeMonth: toYM(todayDate),
+        activeMonth: '2027-01',
         tab: 'home',
         history: {
           search: '',
@@ -951,6 +1263,7 @@
       let barChartInstance = null;
       let doughnutChartInstance = null;
       let toastTimer = null;
+      let dropMoveTimer = null;
       let confirmCallback = null;
 
       /* ================= HELPERS ================= */
@@ -959,9 +1272,15 @@
       }
 
       function formatMoney(num) {
-        if (state.settings.hideAmounts) return '••••';
         const val = Number(num || 0);
         return val.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      }
+
+      function formatSignedMoney(num, showPlus = false) {
+        const val = Number(num || 0);
+        if (val < 0) return `−${formatMoney(Math.abs(val))}`;
+        if (val > 0 && showPlus) return `+${formatMoney(val)}`;
+        return formatMoney(val);
       }
 
       function getCategoryName(catId) {
@@ -981,7 +1300,7 @@
       function detectEmoji(text) {
         const lower = (text || '').toLowerCase();
         const rules = [
-          { cat: 'rent', emoji: '🏠', kws: ['إيجار', 'ايجار', 'شقة', 'شقه', 'بيت', 'سكن', 'rent', 'house', 'apartment', 'home'] },
+          { cat: 'rent', emoji: '🏠', kws: ['إيجار', 'ايجار', 'شقة', 'شقه', 'بيت', 'سكن', 'rent', 'house', 'apartment', 'home', 'dad'] },
           { cat: 'gym', emoji: '💪', kws: ['جيم', 'نادي', 'رياضة', 'تمرين', 'اشتراك جيم', 'لياقة', 'gym', 'fitness', 'workout', 'club'] },
           { cat: 'salary', emoji: '💼', kws: ['راتب', 'مرتب', 'شركة', 'شركه', 'شغل', 'وظيفة', 'مستحقات', 'salary', 'payroll', 'company', 'job', 'work'] },
           { cat: 'circle', emoji: '🤝', kws: ['جمعية', 'جمعيه', 'قسط', 'أقساط', 'اقساط', 'سلف', 'سلفة', 'circle', 'savings', 'installment', 'loan'] },
@@ -1007,14 +1326,14 @@
 
       function escapeHtml(str) {
         return String(str || '')
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"');
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function showToast(msg) {
-        const el = document.getElementById('toast');
+        const el = byId('toast');
         if (!el) return;
         el.textContent = msg;
         el.classList.remove('hidden');
@@ -1023,222 +1342,85 @@
       }
 
       function openConfirm(title, message, onConfirm) {
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-msg').textContent = message;
+        const titleEl = byId('confirm-title');
+        const msgEl = byId('confirm-msg');
+        const m = byId('confirm-modal');
+        if (!m) return;
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
         confirmCallback = onConfirm;
-        const m = document.getElementById('confirm-modal');
         m.classList.remove('hidden');
         m.classList.add('flex');
       }
 
       function closeConfirm() {
         confirmCallback = null;
-        const m = document.getElementById('confirm-modal');
+        const m = byId('confirm-modal');
+        if (!m) return;
         m.classList.add('hidden');
         m.classList.remove('flex');
       }
 
-      /* ================= FIREBASE CLOUD SYNC ================= */
-      function getUserDocRef() {
-        if (!fbDb || !currentUser) return null;
-        return fbDb.collection('users').doc(currentUser.uid).collection('data').doc('masarify');
-      }
+      /* ================= LIQUID GLASS SLIDING WATER-DROP ================= */
+      function positionNavDrop(animate = true) {
+        const nav = byId('liquid-nav');
+        const drop = byId('nav-drop');
+        if (!nav || !drop) return;
+        const activeBtn = nav.querySelector(`.nav-btn[data-tab="${state.tab}"]`);
+        if (!activeBtn) return;
 
-      function setSyncStatus(status) {
-        syncState = status;
-        const dot = document.getElementById('cloud-dot');
-        const badge = document.getElementById('sync-badge');
-        if (dot) {
-          dot.className = 'inline-block w-2 h-2 rounded-full ' + (
-            status === 'synced' ? 'bg-emerald-500' :
-            status === 'syncing' ? 'bg-amber-500 animate-pulse' :
-            status === 'error' ? 'bg-rose-500' :
-            'bg-slate-300 dark:bg-zinc-600'
-          );
+        const navRect = nav.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (navRect.width === 0 || btnRect.width === 0) return;
+
+        const x = btnRect.left - navRect.left;
+        const w = btnRect.width;
+
+        if (!animate) {
+          const prevTransition = drop.style.transition;
+          drop.style.transition = 'none';
+          drop.style.width = `${w}px`;
+          drop.style.transform = `translate3d(${x}px, 0, 0)`;
+          drop.style.opacity = '1';
+          void drop.offsetWidth;
+          drop.style.transition = prevTransition || '';
+          return;
         }
-        if (badge) {
-          const map = {
-            synced: { text: t('syncSynced'), cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
-            syncing: { text: t('syncSyncing'), cls: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
-            error: { text: t('syncError'), cls: 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' },
-            offline: { text: t('syncOffline'), cls: 'bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400' }
-          };
-          const item = map[status] || map.offline;
-          badge.textContent = item.text;
-          badge.className = `px-2 py-0.5 rounded-full text-[10px] font-medium ${item.cls}`;
-        }
+
+        drop.classList.add('is-moving');
+        drop.style.width = `${w}px`;
+        drop.style.transform = `translate3d(${x}px, 0, 0)`;
+        drop.style.opacity = '1';
+        clearTimeout(dropMoveTimer);
+        dropMoveTimer = setTimeout(() => {
+          drop.classList.remove('is-moving');
+        }, 380);
       }
 
-      function renderAuthUI() {
-        const banner = document.getElementById('auth-banner');
-        const outBox = document.getElementById('auth-logged-out');
-        const inBox = document.getElementById('auth-logged-in');
-        if (currentUser) {
-          if (banner) banner.classList.add('hidden');
-          if (outBox) outBox.classList.add('hidden');
-          if (inBox) inBox.classList.remove('hidden');
-
-          const nameEl = document.getElementById('user-name');
-          const emailEl = document.getElementById('user-email');
-          const photoEl = document.getElementById('user-photo');
-          const fallbackEl = document.getElementById('user-photo-fallback');
-
-          const displayName = currentUser.displayName || currentUser.email || 'User';
-          if (nameEl) nameEl.textContent = displayName;
-          if (emailEl) emailEl.textContent = currentUser.email || '';
-
-          if (currentUser.photoURL && photoEl) {
-            photoEl.src = currentUser.photoURL;
-            photoEl.classList.remove('hidden');
-            if (fallbackEl) fallbackEl.classList.add('hidden');
-          } else {
-            if (photoEl) photoEl.classList.add('hidden');
-            if (fallbackEl) {
-              fallbackEl.textContent = displayName.charAt(0).toUpperCase();
-              fallbackEl.classList.remove('hidden');
-            }
-          }
-        } else {
-          if (banner) banner.classList.remove('hidden');
-          if (outBox) outBox.classList.remove('hidden');
-          if (inBox) inBox.classList.add('hidden');
-          setSyncStatus('offline');
-        }
-      }
-
-      async function pushToCloud() {
-        if (!currentUser || !fbDb || isApplyingRemote) return;
-        const ref = getUserDocRef();
-        if (!ref) return;
-        setSyncStatus('syncing');
-        try {
-          await ref.set({
-            txs: state.txs,
-            settings: state.settings,
-            updatedAt: Date.now()
-          });
-          setSyncStatus('synced');
-        } catch (err) {
-          console.error('Firestore push error:', err);
-          setSyncStatus('error');
-        }
-      }
-
-      function attachFirestoreListener() {
-        if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
-        const ref = getUserDocRef();
-        if (!ref) return;
-        setSyncStatus('syncing');
-
-        unsubFirestore = ref.onSnapshot((doc) => {
-          if (!doc.exists) {
-            // First login for this user: upload existing local data automatically
-            pushToCloud();
-            return;
-          }
-          const data = doc.data();
-          if (!data) return;
-          isApplyingRemote = true;
-          try {
-            if (Array.isArray(data.txs)) state.txs = data.txs;
-            if (data.settings && typeof data.settings === 'object') {
-              state.settings = { ...state.settings, ...data.settings };
-            }
-            safeSet(KEY_INIT, true);
-            safeSet(KEY_TXS, state.txs);
-            safeSet(KEY_SETTINGS, state.settings);
-            renderAll();
-            setSyncStatus('synced');
-          } finally {
-            isApplyingRemote = false;
-          }
-        }, (err) => {
-          console.error('Firestore snapshot error:', err);
-          setSyncStatus('error');
-        });
-      }
-
-      async function signInWithGoogle() {
-        if (!fbAuth) { showToast(t('loginError')); return; }
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        try {
-          await fbAuth.signInWithPopup(provider);
-          showToast(t('loginSuccess'));
-        } catch (err) {
-          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-            try {
-              await fbAuth.signInWithRedirect(provider);
-            } catch (e2) {
-              console.error('Redirect sign-in error:', e2);
-              showToast(t('loginError'));
-            }
-          } else if (err && err.code !== 'auth/popup-closed-by-user') {
-            console.error('Sign-in error:', err);
-            showToast(t('loginError'));
-          }
-        }
-      }
-
-      async function signOutGoogle() {
-        if (!fbAuth) return;
-        try {
-          if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
-          await fbAuth.signOut();
-          showToast(t('logoutSuccess'));
-        } catch (err) {
-          console.error('Sign-out error:', err);
-        }
-      }
-
-      /* ================= DEMO DATA ================= */
-      function buildDemoData(ym) {
-        const dayStr = clampDateToYM(ym, Math.min(todayDate.getDate(), 25));
+      /* ================= DEMO DATA (JAN 2027 = +6,200 + NOV/DEC 2026 CHARTS) ================= */
+      function buildDemoData() {
         const baseId = Date.now();
         return [
-          {
-            id: `demo_1_${baseId}`,
-            type: 'income',
-            amount: 12000,
-            title: state.settings.lang === 'ar' ? 'راتب' : 'Salary',
-            category: 'salary',
-            date: clampDateToYM(ym, 1),
-            month: ym,
-            status: 'completed',
-          },
-          {
-            id: `demo_2_${baseId}`,
-            type: 'income',
-            amount: 4000,
-            title: state.settings.lang === 'ar' ? 'مستحقات شركة' : 'Company Dues',
-            category: 'extra',
-            date: clampDateToYM(ym, 5),
-            month: ym,
-            status: 'pending',
-          },
-          {
-            id: `demo_3_${baseId}`,
-            type: 'expense',
-            amount: 3500,
-            title: state.settings.lang === 'ar' ? 'إيجار وفواتير' : 'Rent & Bills',
-            category: 'rent',
-            date: clampDateToYM(ym, 3),
-            month: ym,
-            status: 'completed',
-          },
-          {
-            id: `demo_4_${baseId}`,
-            type: 'expense',
-            amount: 1000,
-            title: state.settings.lang === 'ar' ? 'جمعية' : 'Savings Circle',
-            category: 'circle',
-            date: dayStr,
-            month: ym,
-            status: 'pending',
-            seriesId: `demo_circle_${baseId}`,
-            installmentIndex: 1,
-            installmentTotal: 9,
-          }
+          // January 2027 — Pending Income: 14,500 | Pending Expenses: 8,300 | Expected Net: +6,200
+          { id: `jan_inc_1_${baseId}`, type: 'income', amount: 12000, title: 'راتب يناير', category: 'salary', date: '2027-01-01', month: '2027-01', status: 'pending' },
+          { id: `jan_inc_2_${baseId}`, type: 'income', amount: 2500, title: 'فري لانس', category: 'extra', date: '2027-01-12', month: '2027-01', status: 'pending' },
+          { id: `jan_exp_1_${baseId}`, type: 'expense', amount: 1500, title: 'إيجار Dad', category: 'rent', date: '2027-01-01', month: '2027-01', status: 'pending', seriesId: `ser_dad_${baseId}`, installmentIndex: 1, installmentTotal: 12 },
+          { id: `jan_exp_2_${baseId}`, type: 'expense', amount: 2000, title: 'جمعية', category: 'circle', date: '2027-01-05', month: '2027-01', status: 'pending', seriesId: `ser_circle_${baseId}`, installmentIndex: 1, installmentTotal: 9 },
+          { id: `jan_exp_3_${baseId}`, type: 'expense', amount: 3200, title: 'مصاريف البيت وأكل', category: 'food', date: '2027-01-09', month: '2027-01', status: 'pending' },
+          { id: `jan_exp_4_${baseId}`, type: 'expense', amount: 800, title: 'فواتير ونت', category: 'bills', date: '2027-01-15', month: '2027-01', status: 'pending' },
+          { id: `jan_exp_5_${baseId}`, type: 'expense', amount: 800, title: 'جيم ومواصلات', category: 'gym', date: '2027-01-20', month: '2027-01', status: 'pending' },
+
+          // December 2026 — Completed history for Reports charts
+          { id: `dec_inc_1_${baseId}`, type: 'income', amount: 14000, title: 'راتب ديسمبر', category: 'salary', date: '2026-12-01', month: '2026-12', status: 'completed' },
+          { id: `dec_exp_1_${baseId}`, type: 'expense', amount: 3500, title: 'إيجار ومرافق', category: 'rent', date: '2026-12-03', month: '2026-12', status: 'completed' },
+          { id: `dec_exp_2_${baseId}`, type: 'expense', amount: 2800, title: 'مشتريات وأكل', category: 'food', date: '2026-12-11', month: '2026-12', status: 'completed' },
+          { id: `dec_exp_3_${baseId}`, type: 'expense', amount: 1700, title: 'مواصلات وبنزين', category: 'transport', date: '2026-12-19', month: '2026-12', status: 'completed' },
+
+          // November 2026 — Completed history for Reports charts
+          { id: `nov_inc_1_${baseId}`, type: 'income', amount: 13200, title: 'راتب نوفمبر', category: 'salary', date: '2026-11-01', month: '2026-11', status: 'completed' },
+          { id: `nov_exp_1_${baseId}`, type: 'expense', amount: 3200, title: 'إيجار', category: 'rent', date: '2026-11-04', month: '2026-11', status: 'completed' },
+          { id: `nov_exp_2_${baseId}`, type: 'expense', amount: 2100, title: 'أكل ومطاعم', category: 'groceries', date: '2026-11-12', month: '2026-11', status: 'completed' },
+          { id: `nov_exp_3_${baseId}`, type: 'expense', amount: 1200, title: 'فواتير ونت', category: 'internet', date: '2026-11-18', month: '2026-11', status: 'completed' },
         ];
       }
 
@@ -1246,7 +1428,6 @@
       function saveState() {
         safeSet(KEY_TXS, state.txs);
         safeSet(KEY_SETTINGS, state.settings);
-        if (currentUser && !isApplyingRemote) pushToCloud();
       }
 
       function loadState() {
@@ -1260,7 +1441,8 @@
           state.txs = savedTxs;
         }
         if (!initialized) {
-          state.txs = buildDemoData(state.activeMonth);
+          state.txs = buildDemoData();
+          state.activeMonth = '2027-01';
           safeSet(KEY_INIT, true);
           safeSet(KEY_TXS, state.txs);
         }
@@ -1268,8 +1450,8 @@
 
       /* ================= RENDER: HEADER & GLOBAL UI ================= */
       function applyLogo(imgId, svgId) {
-        const img = document.getElementById(imgId);
-        const svg = document.getElementById(svgId);
+        const img = byId(imgId);
+        const svg = byId(svgId);
         if (!img || !svg) return;
         if (state.settings.customLogo) {
           img.src = state.settings.customLogo;
@@ -1281,25 +1463,38 @@
         }
       }
 
-      function renderHeader() {
+      function renderHeader(animateDrop = true) {
         const isAr = state.settings.lang === 'ar';
         const isDark = state.settings.theme === 'dark';
 
         document.documentElement.lang = state.settings.lang;
         document.documentElement.dir = isAr ? 'rtl' : 'ltr';
         document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.classList.toggle('light', !isDark);
 
-        document.getElementById('btn-lang').textContent = isAr ? 'EN' : 'AR';
-        document.getElementById('icon-moon').classList.toggle('hidden', isDark);
-        document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
-        document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#09090B' : '#0A0A0A');
+        document.body.classList.toggle('amounts-hidden', !!state.settings.hideAmounts);
 
-        document.getElementById('arrow-prev').innerHTML = isAr
-          ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />'
-          : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />';
-        document.getElementById('arrow-next').innerHTML = isAr
-          ? '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />'
-          : '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />';
+        const langBtn = byId('btn-lang');
+        if (langBtn) langBtn.textContent = isAr ? 'EN' : 'AR';
+        const moonIcon = byId('icon-moon');
+        const sunIcon = byId('icon-sun');
+        if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+        if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+        const metaTheme = byId('meta-theme-color');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#060608' : '#ECEEF4');
+
+        const arrowPrev = byId('arrow-prev');
+        const arrowNext = byId('arrow-next');
+        if (arrowPrev) {
+          arrowPrev.innerHTML = isAr
+            ? '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />'
+            : '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />';
+        }
+        if (arrowNext) {
+          arrowNext.innerHTML = isAr
+            ? '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />'
+            : '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />';
+        }
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
           el.textContent = t(el.getAttribute('data-i18n'));
@@ -1311,26 +1506,28 @@
         applyLogo('header-logo-img', 'header-logo-svg');
         applyLogo('settings-logo-img', 'settings-logo-svg');
 
-        document.getElementById('active-month-label').textContent = formatMonthTitle(state.activeMonth);
-        document.getElementById('month-bar').classList.toggle('hidden', state.tab === 'settings');
+        const monthLabel = byId('active-month-label');
+        if (monthLabel) monthLabel.textContent = formatMonthTitle(state.activeMonth);
+        const monthBar = byId('month-bar');
+        if (monthBar) monthBar.classList.toggle('hidden', state.tab === 'settings');
 
-        document.getElementById('eye-open').classList.toggle('hidden', state.settings.hideAmounts);
-        document.getElementById('eye-closed').classList.toggle('hidden', !state.settings.hideAmounts);
+        const eyeOpen = byId('eye-open');
+        const eyeClosed = byId('eye-closed');
+        if (eyeOpen) eyeOpen.classList.toggle('hidden', !!state.settings.hideAmounts);
+        if (eyeClosed) eyeClosed.classList.toggle('hidden', !state.settings.hideAmounts);
 
+        // Update nav button styles & slide the liquid glass drop
         document.querySelectorAll('.nav-btn').forEach(btn => {
           const active = btn.getAttribute('data-tab') === state.tab;
-          btn.classList.toggle('text-amber-600', active);
-          btn.classList.toggle('dark:text-amber-400', active);
-          btn.classList.toggle('text-slate-400', !active);
-          btn.classList.toggle('dark:text-zinc-500', !active);
+          btn.classList.toggle('nav-btn-selected', active);
+          btn.classList.toggle('nav-btn-idle', !active);
         });
+        requestAnimationFrame(() => positionNavDrop(animateDrop));
 
         ['home', 'reports', 'history', 'settings'].forEach(k => {
-          document.getElementById(`view-${k}`).classList.toggle('hidden', k !== state.tab);
+          const viewEl = byId(`view-${k}`);
+          if (viewEl) viewEl.classList.toggle('hidden', k !== state.tab);
         });
-
-        renderAuthUI();
-        setSyncStatus(syncState);
       }
 
       /* ================= CLEAN TRANSACTION ROW ================= */
@@ -1351,19 +1548,19 @@
           : (isDone ? t('doneExpense') : t('pendingExpense'));
 
         const statusPillClass = isDone
-          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-          : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300';
+          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300';
 
         const amountColor = isInc
-          ? (isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-600/70 dark:text-emerald-400/70')
-          : (isDone ? 'text-rose-600 dark:text-rose-400' : 'text-rose-600/70 dark:text-rose-400/70');
+          ? (isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-600/75 dark:text-emerald-400/75')
+          : (isDone ? 'text-rose-600 dark:text-rose-400' : 'text-rose-600/75 dark:text-rose-400/75');
 
         const installmentBadge = (tx.installmentIndex && tx.installmentTotal)
-          ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-normal bg-amber-100/70 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 num">(${tx.installmentIndex}/${tx.installmentTotal})</span>`
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-normal bg-amber-500/15 text-amber-800 dark:text-amber-300 num">(${tx.installmentIndex}/${tx.installmentTotal})</span>`
           : '';
 
         return `
-          <div class="bg-white dark:bg-[#141417] rounded-2xl p-3 border border-slate-200/80 dark:border-zinc-800 shadow-soft flex items-center gap-3">
+          <div class="glass-card rounded-2xl p-3 flex items-center gap-3">
             <button type="button" data-toggle-id="${escapeHtml(tx.id)}" class="row-toggle press shrink-0 w-9 h-9 rounded-full border-2 flex items-center justify-center transition-colors ${statusBtnClass}" aria-label="Toggle Status">
               ${statusIconSvg}
             </button>
@@ -1375,14 +1572,14 @@
               </div>
               <div class="flex items-center flex-wrap gap-1.5 mt-1">
                 <span class="text-[11px] font-normal text-slate-500 dark:text-zinc-400">${escapeHtml(getCategoryName(tx.category))}</span>
-                <span class="text-slate-300 dark:text-zinc-700 text-[10px]">•</span>
+                <span class="text-slate-300 dark:text-zinc-600 text-[10px]">•</span>
                 <span class="text-[11px] font-normal text-slate-400 dark:text-zinc-500 num">${escapeHtml(formatShortDate(tx.date))}</span>
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-normal ${statusPillClass}">${statusLabel}</span>
               </div>
             </div>
 
             <div data-edit-id="${escapeHtml(tx.id)}" class="row-edit shrink-0 text-end cursor-pointer">
-              <p class="text-sm font-bold num ${amountColor}">${isInc ? '+' : '−'}${formatMoney(tx.amount)}</p>
+              <p dir="ltr" class="text-sm font-bold num money-mask ${amountColor}">${isInc ? '+' : '−'}${formatMoney(tx.amount)}</p>
               <p class="text-[10px] font-normal text-slate-400 dark:text-zinc-500">${t('currency')}</p>
             </div>
           </div>
@@ -1406,23 +1603,46 @@
         });
 
         const balance = incDone - expDone;
-        document.getElementById('hero-balance').textContent = formatMoney(balance);
-        document.getElementById('hero-inc-done').textContent = formatMoney(incDone);
-        document.getElementById('hero-exp-done').textContent = formatMoney(expDone);
-        document.getElementById('hero-inc-pend').textContent = formatMoney(incPend);
-        document.getElementById('hero-exp-pend').textContent = formatMoney(expPend);
+        const totalIncome = incDone + incPend;
+        const totalExpense = expDone + expPend;
+        const expectedRemaining = totalIncome - totalExpense;
 
-        const heroCard = document.getElementById('hero-card');
-        heroCard.classList.toggle('hero-vip-deficit', balance < 0);
-        heroCard.classList.toggle('hero-vip', balance >= 0);
+        const elBal = byId('hero-balance');
+        const elIncDone = byId('hero-inc-done');
+        const elExpDone = byId('hero-exp-done');
+        const elIncPend = byId('hero-inc-pend');
+        const elExpPend = byId('hero-exp-pend');
+
+        if (elBal) elBal.textContent = formatSignedMoney(balance, false);
+        if (elIncDone) elIncDone.textContent = formatMoney(incDone);
+        if (elExpDone) elExpDone.textContent = formatMoney(expDone);
+        if (elIncPend) elIncPend.textContent = formatMoney(incPend);
+        if (elExpPend) elExpPend.textContent = formatMoney(expPend);
+
+        const expNetEl = byId('hero-expected-net');
+        if (expNetEl) {
+          expNetEl.textContent = formatSignedMoney(expectedRemaining, true);
+          expNetEl.classList.toggle('text-emerald-300', expectedRemaining > 0);
+          expNetEl.classList.toggle('text-rose-300', expectedRemaining < 0);
+          expNetEl.classList.toggle('text-white', expectedRemaining === 0);
+        }
+
+        const heroCard = byId('hero-card');
+        if (heroCard) {
+          heroCard.classList.toggle('hero-vip-deficit', balance < 0);
+          heroCard.classList.toggle('hero-vip', balance >= 0);
+        }
 
         const ratio = incDone > 0 ? Math.min(100, Math.round((expDone / incDone) * 100)) : (expDone > 0 ? 100 : 0);
-        document.getElementById('home-ratio-pct').textContent = `${ratio}%`;
-        document.getElementById('home-ratio-bar').style.width = `${ratio}%`;
+        const ratioPct = byId('home-ratio-pct');
+        const ratioBar = byId('home-ratio-bar');
+        if (ratioPct) ratioPct.textContent = `${ratio}%`;
+        if (ratioBar) ratioBar.style.width = `${ratio}%`;
 
-        const container = document.getElementById('home-list');
+        const container = byId('home-list');
+        if (!container) return;
         if (list.length === 0) {
-          container.innerHTML = `<div class="bg-white dark:bg-[#141417] rounded-2xl p-6 text-center text-xs font-normal text-slate-400 border border-dashed border-slate-300 dark:border-zinc-800">${t('emptyHome')}</div>`;
+          container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs font-normal text-slate-400 !border-dashed !border-slate-300 dark:!border-zinc-700">${t('emptyHome')}</div>`;
         } else {
           container.innerHTML = list.map(buildCleanRowHTML).join('');
         }
@@ -1432,7 +1652,7 @@
       function renderReports() {
         const isDark = state.settings.theme === 'dark';
         const textColor = isDark ? '#A1A1AA' : '#64748B';
-        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
+        const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
         const fontFam = state.settings.lang === 'ar' ? 'Cairo, sans-serif' : 'Inter, sans-serif';
 
         const activeList = getMonthTransactions(state.activeMonth);
@@ -1457,109 +1677,121 @@
           : new Date(ay, am, 0).getDate();
         const dailyAvg = expDone / daysInMonth;
 
-        document.getElementById('rep-savings-rate').textContent = state.settings.hideAmounts ? '••%' : `${savingsRate}%`;
-        document.getElementById('rep-daily-avg').textContent = formatMoney(Math.round(dailyAvg));
+        const repRate = byId('rep-savings-rate');
+        const repAvg = byId('rep-daily-avg');
+        if (repRate) repRate.textContent = `${savingsRate}%`;
+        if (repAvg) repAvg.textContent = formatMoney(Math.round(dailyAvg));
 
         if (barChartInstance) { barChartInstance.destroy(); barChartInstance = null; }
         if (doughnutChartInstance) { doughnutChartInstance.destroy(); doughnutChartInstance = null; }
 
         if (typeof Chart === 'undefined') return;
 
-        const labels = [];
-        const incSeries = [];
-        const expSeries = [];
-        for (let i = 5; i >= 0; i--) {
-          const ym = shiftYM(state.activeMonth, -i);
-          labels.push(formatShortMonth(ym));
-          let mInc = 0, mExp = 0;
-          getMonthTransactions(ym).forEach(tx => {
-            if (getEffectiveStatus(tx) !== 'completed') return;
-            const a = Number(tx.amount) || 0;
-            if (tx.type === 'income') mInc += a; else mExp += a;
-          });
-          incSeries.push(mInc);
-          expSeries.push(mExp);
-        }
-
-        const barCtx = document.getElementById('chart-bar').getContext('2d');
-        barChartInstance = new Chart(barCtx, {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              { label: t('incomeLabel'), data: incSeries, backgroundColor: '#10B981', borderRadius: 6, barPercentage: 0.72 },
-              { label: t('expenseLabel'), data: expSeries, backgroundColor: '#D97706', borderRadius: 6, barPercentage: 0.72 },
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { labels: { color: textColor, font: { family: fontFam, size: 11 } } }
-            },
-            scales: {
-              x: { ticks: { color: textColor, font: { family: fontFam, size: 11 } }, grid: { display: false } },
-              y: { ticks: { color: textColor, font: { family: fontFam, size: 10 } }, grid: { color: gridColor } }
-            }
+        const barCanvas = byId('chart-bar');
+        if (barCanvas) {
+          const labels = [];
+          const incSeries = [];
+          const expSeries = [];
+          for (let i = 5; i >= 0; i--) {
+            const ym = shiftYM(state.activeMonth, -i);
+            labels.push(formatShortMonth(ym));
+            let mInc = 0, mExp = 0;
+            getMonthTransactions(ym).forEach(tx => {
+              if (getEffectiveStatus(tx) !== 'completed') return;
+              const a = Number(tx.amount) || 0;
+              if (tx.type === 'income') mInc += a; else mExp += a;
+            });
+            incSeries.push(mInc);
+            expSeries.push(mExp);
           }
-        });
 
-        const catKeys = Object.keys(catTotals);
-        const doughWrap = document.getElementById('doughnut-wrap');
-        const doughEmpty = document.getElementById('doughnut-empty');
-
-        if (catKeys.length === 0) {
-          doughWrap.classList.add('hidden');
-          doughEmpty.classList.remove('hidden');
-        } else {
-          doughWrap.classList.remove('hidden');
-          doughEmpty.classList.add('hidden');
-          const doughCtx = document.getElementById('chart-doughnut').getContext('2d');
-          const palette = ['#D97706', '#0F172A', '#10B981', '#E11D48', '#F59E0B', '#64748B', '#92400E', '#0D9488'];
-          doughnutChartInstance = new Chart(doughCtx, {
-            type: 'doughnut',
+          barChartInstance = new Chart(barCanvas.getContext('2d'), {
+            type: 'bar',
             data: {
-              labels: catKeys.map(k => getCategoryName(k)),
-              datasets: [{
-                data: catKeys.map(k => catTotals[k]),
-                backgroundColor: catKeys.map((_, idx) => palette[idx % palette.length]),
-                borderWidth: 0,
-              }]
+              labels,
+              datasets: [
+                { label: t('incomeLabel'), data: incSeries, backgroundColor: '#10B981', borderRadius: 6, barPercentage: 0.72 },
+                { label: t('expenseLabel'), data: expSeries, backgroundColor: '#D97706', borderRadius: 6, barPercentage: 0.72 },
+              ]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              cutout: '64%',
               plugins: {
-                legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { family: fontFam, size: 11 } } }
+                legend: { labels: { color: textColor, font: { family: fontFam, size: 11 } } }
+              },
+              scales: {
+                x: { ticks: { color: textColor, font: { family: fontFam, size: 11 } }, grid: { display: false } },
+                y: { ticks: { color: textColor, font: { family: fontFam, size: 10 } }, grid: { color: gridColor } }
               }
             }
           });
+        }
+
+        const catKeys = Object.keys(catTotals);
+        const doughWrap = byId('doughnut-wrap');
+        const doughEmpty = byId('doughnut-empty');
+        const doughCanvas = byId('chart-doughnut');
+
+        if (doughWrap && doughEmpty) {
+          if (catKeys.length === 0) {
+            doughWrap.classList.add('hidden');
+            doughEmpty.classList.remove('hidden');
+          } else if (doughCanvas) {
+            doughWrap.classList.remove('hidden');
+            doughEmpty.classList.add('hidden');
+            const palette = ['#D97706', '#0F172A', '#10B981', '#E11D48', '#F59E0B', '#64748B', '#92400E', '#0D9488'];
+            doughnutChartInstance = new Chart(doughCanvas.getContext('2d'), {
+              type: 'doughnut',
+              data: {
+                labels: catKeys.map(k => getCategoryName(k)),
+                datasets: [{
+                  data: catKeys.map(k => catTotals[k]),
+                  backgroundColor: catKeys.map((_, idx) => palette[idx % palette.length]),
+                  borderWidth: 0,
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { family: fontFam, size: 11 } } }
+                }
+              }
+            });
+          }
         }
       }
 
       /* ================= RENDER: HISTORY ================= */
       function populateHistorySelects() {
-        const typeSel = document.getElementById('filter-type');
-        typeSel.innerHTML = `
-          <option value="all">${t('fAll')}</option>
-          <option value="income">${t('fIncome')}</option>
-          <option value="expense">${t('fExpense')}</option>
-        `;
-        typeSel.value = state.history.type;
+        const typeSel = byId('filter-type');
+        if (typeSel) {
+          typeSel.innerHTML = `
+            <option value="all">${t('fAll')}</option>
+            <option value="income">${t('fIncome')}</option>
+            <option value="expense">${t('fExpense')}</option>
+          `;
+          typeSel.value = state.history.type;
+        }
 
-        const catSel = document.getElementById('filter-category');
-        catSel.innerHTML = `<option value="all">${t('allCategories')}</option>` +
-          CATEGORIES.map(c => `<option value="${c.id}">${state.settings.lang === 'ar' ? c.ar : c.en}</option>`).join('');
-        catSel.value = state.history.category;
+        const catSel = byId('filter-category');
+        if (catSel) {
+          catSel.innerHTML = `<option value="all">${t('allCategories')}</option>` +
+            CATEGORIES.map(c => `<option value="${c.id}">${state.settings.lang === 'ar' ? c.ar : c.en}</option>`).join('');
+          catSel.value = state.history.category;
+        }
 
-        const sortSel = document.getElementById('filter-sort');
-        sortSel.innerHTML = `
-          <option value="newest">${t('sortNewest')}</option>
-          <option value="highest">${t('sortHighest')}</option>
-          <option value="lowest">${t('sortLowest')}</option>
-        `;
-        sortSel.value = state.history.sort;
+        const sortSel = byId('filter-sort');
+        if (sortSel) {
+          sortSel.innerHTML = `
+            <option value="newest">${t('sortNewest')}</option>
+            <option value="highest">${t('sortHighest')}</option>
+            <option value="lowest">${t('sortLowest')}</option>
+          `;
+          sortSel.value = state.history.sort;
+        }
       }
 
       function renderHistory() {
@@ -1567,10 +1799,10 @@
 
         document.querySelectorAll('.hstatus-chip').forEach(chip => {
           const active = chip.getAttribute('data-hstatus') === state.history.status;
-          chip.className = `hstatus-chip press shrink-0 px-3 py-1.5 rounded-xl text-xs font-normal transition-all ${
+          chip.className = `hstatus-chip press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-normal transition-all ${
             active
-              ? 'bg-slate-900 text-white dark:bg-amber-600 dark:text-white'
-              : 'bg-white dark:bg-[#141417] border border-slate-200/80 dark:border-zinc-800 text-slate-600 dark:text-zinc-300'
+              ? 'bg-slate-900 text-white dark:bg-amber-600 dark:text-white shadow-sm'
+              : 'glass-control text-slate-600 dark:text-zinc-300'
           }`;
         });
 
@@ -1600,13 +1832,17 @@
           if (tx.type === 'income') sumInc += a; else sumExp += a;
         });
 
-        document.getElementById('hist-sum-inc').textContent = formatMoney(sumInc);
-        document.getElementById('hist-sum-exp').textContent = formatMoney(sumExp);
-        document.getElementById('hist-sum-net').textContent = formatMoney(sumInc - sumExp);
+        const sumIncEl = byId('hist-sum-inc');
+        const sumExpEl = byId('hist-sum-exp');
+        const sumNetEl = byId('hist-sum-net');
+        if (sumIncEl) sumIncEl.textContent = formatMoney(sumInc);
+        if (sumExpEl) sumExpEl.textContent = formatMoney(sumExp);
+        if (sumNetEl) sumNetEl.textContent = formatSignedMoney(sumInc - sumExp, false);
 
-        const container = document.getElementById('history-list');
+        const container = byId('history-list');
+        if (!container) return;
         if (list.length === 0) {
-          container.innerHTML = `<div class="bg-white dark:bg-[#141417] rounded-2xl p-6 text-center text-xs font-normal text-slate-400 border border-dashed border-slate-300 dark:border-zinc-800">${t('emptyHistory')}</div>`;
+          container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs font-normal text-slate-400 !border-dashed !border-slate-300 dark:!border-zinc-700">${t('emptyHistory')}</div>`;
         } else {
           container.innerHTML = list.map(buildCleanRowHTML).join('');
         }
@@ -1618,8 +1854,8 @@
       }
 
       /* ================= MASTER RENDER ================= */
-      function renderAll() {
-        renderHeader();
+      function renderAll(animateDrop = true) {
+        renderHeader(animateDrop);
         if (state.tab === 'home') renderHome();
         else if (state.tab === 'reports') renderReports();
         else if (state.tab === 'history') renderHistory();
@@ -1628,7 +1864,8 @@
 
       /* ================= MODAL: CREATE / EDIT ================= */
       function populateModalCategories(type, selectedId) {
-        const sel = document.getElementById('tx-category');
+        const sel = byId('tx-category');
+        if (!sel) return;
         const list = CATEGORIES.filter(c => c.type === type);
         const allCats = list.length ? list.concat(CATEGORIES.filter(c => c.type !== type)) : CATEGORIES;
         sel.innerHTML = allCats.map(c => `<option value="${c.id}">${state.settings.lang === 'ar' ? c.ar : c.en}</option>`).join('');
@@ -1636,57 +1873,78 @@
       }
 
       function renderEmojiStrip() {
-        const strip = document.getElementById('emoji-picker-strip');
-        strip.innerHTML = CATEGORIES.map(c => {
-          const active = c.emoji === state.modal.selectedEmoji;
-          return `
-            <button type="button" data-pick-emoji="${c.emoji}" data-pick-cat="${c.id}" class="emoji-pick-btn press shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-base border transition-all ${
-              active
-                ? 'border-amber-500 bg-white dark:bg-zinc-900 shadow-sm scale-105'
-                : 'border-transparent bg-white/60 dark:bg-zinc-900/50'
-            }" title="${escapeHtml(state.settings.lang === 'ar' ? c.ar : c.en)}">
-              ${c.emoji}
-            </button>
-          `;
-        }).join('');
-        document.getElementById('emoji-preview-box').textContent = state.modal.selectedEmoji;
+        const strip = byId('emoji-picker-strip');
+        const preview = byId('emoji-preview-box');
+        if (strip) {
+          strip.innerHTML = CATEGORIES.map(c => {
+            const active = c.emoji === state.modal.selectedEmoji;
+            return `
+              <button type="button" data-pick-emoji="${c.emoji}" data-pick-cat="${c.id}" class="emoji-pick-btn press shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-base border transition-all ${
+                active
+                  ? 'border-amber-500 bg-white dark:bg-zinc-900 shadow-sm scale-105'
+                  : 'border-transparent bg-white/60 dark:bg-white/10'
+              }" title="${escapeHtml(state.settings.lang === 'ar' ? c.ar : c.en)}">
+                ${c.emoji}
+              </button>
+            `;
+          }).join('');
+        }
+        if (preview) preview.textContent = state.modal.selectedEmoji;
       }
 
       function syncModalButtons() {
-        const type = document.getElementById('tx-type').value;
-        document.getElementById('m-type-income').className = `py-2 rounded-xl text-xs font-medium transition-all ${
-          type === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'
-        }`;
-        document.getElementById('m-type-expense').className = `py-2 rounded-xl text-xs font-medium transition-all ${
-          type === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'
-        }`;
+        const typeEl = byId('tx-type');
+        const type = typeEl ? typeEl.value : 'expense';
+        const incBtn = byId('m-type-income');
+        const expBtn = byId('m-type-expense');
+        if (incBtn) {
+          incBtn.className = `py-2 rounded-xl text-xs font-medium transition-all ${
+            type === 'income' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'
+          }`;
+        }
+        if (expBtn) {
+          expBtn.className = `py-2 rounded-xl text-xs font-medium transition-all ${
+            type === 'expense' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'
+          }`;
+        }
 
-        const stDone = document.getElementById('m-status-completed');
-        const stPend = document.getElementById('m-status-pending');
-        stDone.textContent = type === 'income' ? `${t('doneIncome')} ✓` : `${t('doneExpense')} ✓`;
-        stPend.textContent = type === 'income' ? t('pendingIncome') : t('pendingExpense');
-
+        const stDone = byId('m-status-completed');
+        const stPend = byId('m-status-pending');
         const isDone = state.modal.status === 'completed';
-        stDone.className = `py-2.5 rounded-2xl text-xs font-medium border-2 transition-all ${
-          isDone
-            ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-            : 'border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400'
-        }`;
-        stPend.className = `py-2.5 rounded-2xl text-xs font-medium border-2 transition-all ${
-          !isDone
-            ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
-            : 'border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400'
-        }`;
+        if (stDone) {
+          stDone.textContent = type === 'income' ? `${t('doneIncome')} ✓` : `${t('doneExpense')} ✓`;
+          stDone.className = `py-2.5 rounded-2xl text-xs font-medium border-2 transition-all ${
+            isDone
+              ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              : 'border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-zinc-400'
+          }`;
+        }
+        if (stPend) {
+          stPend.textContent = type === 'income' ? t('pendingIncome') : t('pendingExpense');
+          stPend.className = `py-2.5 rounded-2xl text-xs font-medium border-2 transition-all ${
+            !isDone
+              ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+              : 'border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-zinc-400'
+          }`;
+        }
 
         const isCount = state.modal.recMode === 'count';
-        document.getElementById('rec-mode-count').className = `py-1.5 rounded-xl text-[11px] font-medium border transition-all ${
-          isCount ? 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'border-slate-200 dark:border-zinc-700 text-slate-500'
-        }`;
-        document.getElementById('rec-mode-until').className = `py-1.5 rounded-xl text-[11px] font-medium border transition-all ${
-          !isCount ? 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'border-slate-200 dark:border-zinc-700 text-slate-500'
-        }`;
-        document.getElementById('rec-count-wrap').classList.toggle('hidden', !isCount);
-        document.getElementById('rec-until-wrap').classList.toggle('hidden', isCount);
+        const recCountBtn = byId('rec-mode-count');
+        const recUntilBtn = byId('rec-mode-until');
+        const recCountWrap = byId('rec-count-wrap');
+        const recUntilWrap = byId('rec-until-wrap');
+        if (recCountBtn) {
+          recCountBtn.className = `py-1.5 rounded-xl text-[11px] font-medium border transition-all ${
+            isCount ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300' : 'border-slate-200/80 dark:border-white/10 text-slate-500'
+          }`;
+        }
+        if (recUntilBtn) {
+          recUntilBtn.className = `py-1.5 rounded-xl text-[11px] font-medium border transition-all ${
+            !isCount ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300' : 'border-slate-200/80 dark:border-white/10 text-slate-500'
+          }`;
+        }
+        if (recCountWrap) recCountWrap.classList.toggle('hidden', !isCount);
+        if (recUntilWrap) recUntilWrap.classList.toggle('hidden', isCount);
       }
 
       function openAddModal(type) {
@@ -1696,29 +1954,38 @@
         state.modal.emojiManual = false;
         state.modal.selectedEmoji = type === 'income' ? '💼' : '💸';
 
-        document.getElementById('modal-title').textContent = t('newTx');
-        document.getElementById('tx-id').value = '';
-        document.getElementById('tx-series-id').value = '';
-        document.getElementById('tx-type').value = type;
-        document.getElementById('tx-amount').value = '';
-        document.getElementById('tx-title').value = '';
-        document.getElementById('tx-date').value = clampDateToYM(state.activeMonth, todayDate.getDate());
-        document.getElementById('tx-recurring').checked = false;
-        document.getElementById('recurring-options').classList.add('hidden');
-        document.getElementById('tx-rec-count').value = '9';
-        document.getElementById('tx-rec-until').value = shiftYM(state.activeMonth, 8);
+        const setVal = (id, v) => { const el = byId(id); if (el) el.value = v; };
+        const mTitle = byId('modal-title');
+        if (mTitle) mTitle.textContent = t('newTx');
+        setVal('tx-id', '');
+        setVal('tx-series-id', '');
+        setVal('tx-type', type);
+        setVal('tx-amount', '');
+        setVal('tx-title', '');
+        setVal('tx-date', clampDateToYM(state.activeMonth, todayDate.getDate()));
+        setVal('tx-rec-count', '9');
+        setVal('tx-rec-until', shiftYM(state.activeMonth, 8));
 
-        document.getElementById('create-emoji-section').classList.remove('hidden');
-        document.getElementById('recurring-section').classList.remove('hidden');
-        document.getElementById('edit-delete-actions').classList.add('hidden');
+        const recCheck = byId('tx-recurring');
+        if (recCheck) recCheck.checked = false;
+        const recOpts = byId('recurring-options');
+        if (recOpts) recOpts.classList.add('hidden');
+        const emojiSec = byId('create-emoji-section');
+        if (emojiSec) emojiSec.classList.remove('hidden');
+        const recSec = byId('recurring-section');
+        if (recSec) recSec.classList.remove('hidden');
+        const delSec = byId('edit-delete-actions');
+        if (delSec) delSec.classList.add('hidden');
 
         populateModalCategories(type, type === 'income' ? 'salary' : 'rent');
         renderEmojiStrip();
         syncModalButtons();
 
-        const modal = document.getElementById('tx-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        const modal = byId('tx-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
       }
 
       function openEditModal(txId) {
@@ -1728,29 +1995,38 @@
         state.modal.mode = 'edit';
         state.modal.status = getEffectiveStatus(tx);
 
-        document.getElementById('modal-title').textContent = t('editTx');
-        document.getElementById('tx-id').value = tx.id;
-        document.getElementById('tx-series-id').value = tx.seriesId || '';
-        document.getElementById('tx-type').value = tx.type;
-        document.getElementById('tx-amount').value = tx.amount;
-        document.getElementById('tx-title').value = tx.title;
-        document.getElementById('tx-date').value = tx.date || clampDateToYM(state.activeMonth, 1);
+        const setVal = (id, v) => { const el = byId(id); if (el) el.value = v; };
+        const mTitle = byId('modal-title');
+        if (mTitle) mTitle.textContent = t('editTx');
+        setVal('tx-id', tx.id);
+        setVal('tx-series-id', tx.seriesId || '');
+        setVal('tx-type', tx.type);
+        setVal('tx-amount', tx.amount);
+        setVal('tx-title', tx.title);
+        setVal('tx-date', tx.date || clampDateToYM(state.activeMonth, 1));
 
-        document.getElementById('create-emoji-section').classList.add('hidden');
-        document.getElementById('recurring-section').classList.add('hidden');
-        document.getElementById('edit-delete-actions').classList.remove('hidden');
-        document.getElementById('btn-delete-series').classList.toggle('hidden', !tx.seriesId);
+        const emojiSec = byId('create-emoji-section');
+        if (emojiSec) emojiSec.classList.add('hidden');
+        const recSec = byId('recurring-section');
+        if (recSec) recSec.classList.add('hidden');
+        const delSec = byId('edit-delete-actions');
+        if (delSec) delSec.classList.remove('hidden');
+        const delSeriesBtn = byId('btn-delete-series');
+        if (delSeriesBtn) delSeriesBtn.classList.toggle('hidden', !tx.seriesId);
 
         populateModalCategories(tx.type, tx.category);
         syncModalButtons();
 
-        const modal = document.getElementById('tx-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        const modal = byId('tx-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
       }
 
       function closeModal() {
-        const modal = document.getElementById('tx-modal');
+        const modal = byId('tx-modal');
+        if (!modal) return;
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
@@ -1758,12 +2034,12 @@
       /* ================= CRUD ACTIONS ================= */
       function saveTransaction(e) {
         e.preventDefault();
-        const id = document.getElementById('tx-id').value;
-        const type = document.getElementById('tx-type').value;
-        const amount = parseFloat(document.getElementById('tx-amount').value);
-        const title = document.getElementById('tx-title').value.trim();
-        const category = document.getElementById('tx-category').value || (type === 'income' ? 'extra' : 'bills');
-        const dateVal = document.getElementById('tx-date').value || toYMD(todayDate);
+        const id = (byId('tx-id')?.value) || '';
+        const type = (byId('tx-type')?.value) || 'expense';
+        const amount = parseFloat(byId('tx-amount')?.value || '0');
+        const title = (byId('tx-title')?.value || '').trim();
+        const category = (byId('tx-category')?.value) || (type === 'income' ? 'extra' : 'bills');
+        const dateVal = (byId('tx-date')?.value) || toYMD(todayDate);
         const monthVal = dateVal.slice(0, 7);
 
         if (!title || !amount || amount <= 0) return;
@@ -1783,7 +2059,7 @@
             };
           }
         } else {
-          const isRec = document.getElementById('tx-recurring').checked;
+          const isRec = !!byId('tx-recurring')?.checked;
           if (!isRec) {
             state.txs.unshift({
               id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1799,9 +2075,9 @@
             const prefDay = Number(dateVal.split('-')[2]) || 1;
             let totalMonths = 1;
             if (state.modal.recMode === 'count') {
-              totalMonths = Math.max(2, Math.min(120, parseInt(document.getElementById('tx-rec-count').value, 10) || 2));
+              totalMonths = Math.max(2, Math.min(120, parseInt(byId('tx-rec-count')?.value || '2', 10) || 2));
             } else {
-              const untilYM = document.getElementById('tx-rec-until').value || shiftYM(monthVal, 1);
+              const untilYM = (byId('tx-rec-until')?.value) || shiftYM(monthVal, 1);
               const diff = getMonthDiff(monthVal, untilYM);
               totalMonths = Math.max(1, Math.min(120, diff + 1));
             }
@@ -1828,7 +2104,7 @@
         safeSet(KEY_INIT, true);
         saveState();
         closeModal();
-        renderAll();
+        renderAll(false);
         showToast(t('savedMsg'));
       }
 
@@ -1837,7 +2113,7 @@
         if (!tx) return;
         tx.status = getEffectiveStatus(tx) === 'completed' ? 'pending' : 'completed';
         saveState();
-        renderAll();
+        renderAll(false);
         showToast(t('statusUpdated'));
       }
 
@@ -1852,7 +2128,7 @@
         }
         saveState();
         closeModal();
-        renderAll();
+        renderAll(false);
         showToast(t('deletedMsg'));
       }
 
@@ -1872,10 +2148,11 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
+            if (!ctx) return;
             ctx.drawImage(img, 0, 0, w, h);
             state.settings.customLogo = canvas.toDataURL('image/jpeg', 0.88);
             saveState();
-            renderHeader();
+            renderHeader(false);
             showToast(t('logoUpdated'));
           };
           img.src = reader.result;
@@ -1914,7 +2191,7 @@
       }
 
       function backupJSON() {
-        const payload = JSON.stringify({ app: 'Masarify', version: 3, txs: state.txs, settings: state.settings }, null, 2);
+        const payload = JSON.stringify({ app: 'Masarify', version: 4, txs: state.txs, settings: state.settings }, null, 2);
         downloadFile(payload, `masarify-backup-${toYMD(todayDate)}.json`, 'application/json');
         showToast(t('jsonDone'));
       }
@@ -1932,7 +2209,7 @@
             }
             safeSet(KEY_INIT, true);
             saveState();
-            renderAll();
+            renderAll(false);
             showToast(t('restoreDone'));
           } catch (err) {
             showToast(t('restoreError'));
@@ -1942,72 +2219,72 @@
       }
 
       /* ================= EVENT BINDINGS ================= */
-      function bindEvents() {
-        // Firebase Auth buttons
-        document.getElementById('btn-google-login').addEventListener('click', signInWithGoogle);
-        document.getElementById('btn-google-login-banner').addEventListener('click', signInWithGoogle);
-        document.getElementById('btn-google-logout').addEventListener('click', signOutGoogle);
-        document.getElementById('btn-sync-now').addEventListener('click', () => {
-          pushToCloud();
-          showToast(t('syncSynced'));
-        });
+      function bind(id, evt, handler) {
+        const el = byId(id);
+        if (el) el.addEventListener(evt, handler);
+      }
 
+      function bindEvents() {
         // Language & Theme
-        document.getElementById('btn-lang').addEventListener('click', () => {
+        bind('btn-lang', 'click', () => {
           state.settings.lang = state.settings.lang === 'ar' ? 'en' : 'ar';
           saveState();
-          renderAll();
+          renderAll(false);
+          setTimeout(() => positionNavDrop(false), 60);
         });
-        document.getElementById('btn-theme').addEventListener('click', () => {
+        bind('btn-theme', 'click', () => {
           state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
           saveState();
-          renderAll();
+          renderAll(false);
         });
 
-        // Privacy Eye
-        document.getElementById('btn-eye').addEventListener('click', () => {
+        // Privacy Eye (smooth CSS blur transition)
+        bind('btn-eye', 'click', () => {
           state.settings.hideAmounts = !state.settings.hideAmounts;
           saveState();
-          renderAll();
+          renderHeader(false);
         });
 
         // Logo upload & restore
-        const logoInput = document.getElementById('logo-file-input');
-        document.getElementById('header-logo-btn').addEventListener('click', () => logoInput.click());
-        document.getElementById('btn-change-logo').addEventListener('click', () => logoInput.click());
-        document.getElementById('btn-reset-logo').addEventListener('click', () => {
+        const logoInput = byId('logo-file-input');
+        bind('header-logo-btn', 'click', () => { if (logoInput) logoInput.click(); });
+        bind('btn-change-logo', 'click', () => { if (logoInput) logoInput.click(); });
+        bind('btn-reset-logo', 'click', () => {
           state.settings.customLogo = null;
           saveState();
-          renderHeader();
+          renderHeader(false);
           showToast(t('logoReset'));
         });
-        logoInput.addEventListener('change', (e) => {
-          const f = e.target.files && e.target.files[0];
-          handleLogoFile(f);
-          logoInput.value = '';
-        });
+        if (logoInput) {
+          logoInput.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            handleLogoFile(f);
+            logoInput.value = '';
+          });
+        }
 
         // Month navigation
-        document.getElementById('prev-month').addEventListener('click', () => {
+        bind('prev-month', 'click', () => {
           state.activeMonth = shiftYM(state.activeMonth, -1);
-          renderAll();
+          renderAll(false);
         });
-        document.getElementById('next-month').addEventListener('click', () => {
+        bind('next-month', 'click', () => {
           state.activeMonth = shiftYM(state.activeMonth, 1);
-          renderAll();
+          renderAll(false);
         });
 
         // Quick Add buttons
-        document.getElementById('quick-add-income').addEventListener('click', () => openAddModal('income'));
-        document.getElementById('quick-add-expense').addEventListener('click', () => openAddModal('expense'));
+        bind('quick-add-income', 'click', () => openAddModal('income'));
+        bind('quick-add-expense', 'click', () => openAddModal('expense'));
 
         // Modal controls
-        document.getElementById('modal-close').addEventListener('click', closeModal);
-        document.getElementById('tx-modal').addEventListener('click', (e) => {
+        bind('modal-close', 'click', closeModal);
+        bind('tx-modal', 'click', (e) => {
           if (e.target.id === 'tx-modal') closeModal();
         });
-        document.getElementById('m-type-income').addEventListener('click', () => {
-          document.getElementById('tx-type').value = 'income';
+        bind('m-type-income', 'click', () => {
+          const typeEl = byId('tx-type');
+          if (typeEl) typeEl.value = 'income';
           populateModalCategories('income', 'salary');
           if (state.modal.mode === 'create' && !state.modal.emojiManual) {
             state.modal.selectedEmoji = '💼';
@@ -2015,8 +2292,9 @@
           }
           syncModalButtons();
         });
-        document.getElementById('m-type-expense').addEventListener('click', () => {
-          document.getElementById('tx-type').value = 'expense';
+        bind('m-type-expense', 'click', () => {
+          const typeEl = byId('tx-type');
+          if (typeEl) typeEl.value = 'expense';
           populateModalCategories('expense', 'rent');
           if (state.modal.mode === 'create' && !state.modal.emojiManual) {
             state.modal.selectedEmoji = '💸';
@@ -2024,127 +2302,140 @@
           }
           syncModalButtons();
         });
-        document.getElementById('m-status-completed').addEventListener('click', () => {
+        bind('m-status-completed', 'click', () => {
           state.modal.status = 'completed';
           syncModalButtons();
         });
-        document.getElementById('m-status-pending').addEventListener('click', () => {
+        bind('m-status-pending', 'click', () => {
           state.modal.status = 'pending';
           syncModalButtons();
         });
 
-        document.getElementById('tx-title').addEventListener('input', (e) => {
+        bind('tx-title', 'input', (e) => {
           if (state.modal.mode !== 'create') return;
           const match = detectEmoji(e.target.value);
           if (match) {
             state.modal.selectedEmoji = match.emoji;
             state.modal.emojiManual = false;
-            document.getElementById('tx-category').value = match.category;
+            const catEl = byId('tx-category');
+            if (catEl) catEl.value = match.category;
             renderEmojiStrip();
           }
         });
 
-        document.getElementById('tx-recurring').addEventListener('change', (e) => {
-          document.getElementById('recurring-options').classList.toggle('hidden', !e.target.checked);
+        bind('tx-recurring', 'change', (e) => {
+          const recOpts = byId('recurring-options');
+          if (recOpts) recOpts.classList.toggle('hidden', !e.target.checked);
         });
-        document.getElementById('rec-mode-count').addEventListener('click', () => {
+        bind('rec-mode-count', 'click', () => {
           state.modal.recMode = 'count';
           syncModalButtons();
         });
-        document.getElementById('rec-mode-until').addEventListener('click', () => {
+        bind('rec-mode-until', 'click', () => {
           state.modal.recMode = 'until';
           syncModalButtons();
         });
 
-        document.getElementById('tx-form').addEventListener('submit', saveTransaction);
+        bind('tx-form', 'submit', saveTransaction);
 
-        document.getElementById('btn-delete-one').addEventListener('click', () => {
-          const id = document.getElementById('tx-id').value;
+        bind('btn-delete-one', 'click', () => {
+          const id = byId('tx-id')?.value || '';
           openConfirm(t('confirmDeleteOneTitle'), t('confirmDeleteOneMsg'), () => deleteTransaction(id, false));
         });
-        document.getElementById('btn-delete-series').addEventListener('click', () => {
-          const id = document.getElementById('tx-id').value;
+        bind('btn-delete-series', 'click', () => {
+          const id = byId('tx-id')?.value || '';
           openConfirm(t('confirmDeleteSeriesTitle'), t('confirmDeleteSeriesMsg'), () => deleteTransaction(id, true));
         });
 
-        document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
-        document.getElementById('confirm-ok').addEventListener('click', () => {
+        bind('confirm-cancel', 'click', closeConfirm);
+        bind('confirm-ok', 'click', () => {
           const fn = confirmCallback;
           closeConfirm();
           if (typeof fn === 'function') fn();
         });
 
-        document.getElementById('search-input').addEventListener('input', (e) => {
+        bind('search-input', 'input', (e) => {
           state.history.search = e.target.value;
           renderHistory();
         });
-        document.getElementById('filter-type').addEventListener('change', (e) => {
+        bind('filter-type', 'change', (e) => {
           state.history.type = e.target.value;
           renderHistory();
         });
-        document.getElementById('filter-category').addEventListener('change', (e) => {
+        bind('filter-category', 'change', (e) => {
           state.history.category = e.target.value;
           renderHistory();
         });
-        document.getElementById('filter-sort').addEventListener('change', (e) => {
+        bind('filter-sort', 'change', (e) => {
           state.history.sort = e.target.value;
           renderHistory();
         });
 
-        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
-        document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
-        const restoreInput = document.getElementById('restore-file-input');
-        document.getElementById('btn-restore-json').addEventListener('click', () => restoreInput.click());
-        restoreInput.addEventListener('change', (e) => {
-          const f = e.target.files && e.target.files[0];
-          restoreJSON(f);
-          restoreInput.value = '';
-        });
-        document.getElementById('btn-seed-demo').addEventListener('click', () => {
-          const demo = buildDemoData(state.activeMonth);
-          state.txs = [...demo, ...state.txs];
+        bind('btn-export-csv', 'click', exportCSV);
+        bind('btn-backup-json', 'click', backupJSON);
+        const restoreInput = byId('restore-file-input');
+        bind('btn-restore-json', 'click', () => { if (restoreInput) restoreInput.click(); });
+        if (restoreInput) {
+          restoreInput.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            restoreJSON(f);
+            restoreInput.value = '';
+          });
+        }
+        bind('btn-seed-demo', 'click', () => {
+          state.txs = buildDemoData();
+          state.activeMonth = '2027-01';
           safeSet(KEY_INIT, true);
           saveState();
-          renderAll();
+          renderAll(false);
           showToast(t('demoLoaded'));
         });
-        document.getElementById('btn-clear-all').addEventListener('click', () => {
+        bind('btn-clear-all', 'click', () => {
           openConfirm(t('confirmClearTitle'), t('confirmClearMsg'), () => {
             state.txs = [];
             safeSet(KEY_INIT, true);
             saveState();
-            renderAll();
+            renderAll(false);
             showToast(t('clearedMsg'));
           });
         });
 
+        window.addEventListener('resize', () => positionNavDrop(false));
+
         document.addEventListener('click', (e) => {
           const navBtn = e.target.closest('.nav-btn');
           if (navBtn) {
-            state.tab = navBtn.getAttribute('data-tab');
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            const nextTab = navBtn.getAttribute('data-tab');
+            if (nextTab) {
+              state.tab = nextTab;
+              renderAll(true);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }
             return;
           }
           const gotoBtn = e.target.closest('[data-goto]');
           if (gotoBtn) {
-            state.tab = gotoBtn.getAttribute('data-goto');
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            const nextTab = gotoBtn.getAttribute('data-goto');
+            if (nextTab) {
+              state.tab = nextTab;
+              renderAll(true);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }
             return;
           }
           const chip = e.target.closest('.hstatus-chip');
           if (chip) {
-            state.history.status = chip.getAttribute('data-hstatus');
+            state.history.status = chip.getAttribute('data-hstatus') || 'all';
             renderHistory();
             return;
           }
           const pickEmoji = e.target.closest('.emoji-pick-btn');
           if (pickEmoji) {
-            state.modal.selectedEmoji = pickEmoji.getAttribute('data-pick-emoji');
+            state.modal.selectedEmoji = pickEmoji.getAttribute('data-pick-emoji') || '💸';
             state.modal.emojiManual = true;
             const catId = pickEmoji.getAttribute('data-pick-cat');
-            if (catId) document.getElementById('tx-category').value = catId;
+            const catEl = byId('tx-category');
+            if (catId && catEl) catEl.value = catId;
             renderEmojiStrip();
             return;
           }
@@ -2163,20 +2454,11 @@
       /* ================= BOOTSTRAP ================= */
       loadState();
       bindEvents();
-      renderAll();
+      renderAll(false);
 
-      if (fbAuth) {
-        fbAuth.onAuthStateChanged((user) => {
-          currentUser = user || null;
-          renderAuthUI();
-          if (currentUser) {
-            attachFirestoreListener();
-          } else {
-            if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
-            setSyncStatus('offline');
-          }
-        });
-      }
+      // Snap drop accurately after webfont/layout settle
+      window.addEventListener('load', () => positionNavDrop(false));
+      setTimeout(() => positionNavDrop(false), 120);
     })();
   </script>
 </body>
